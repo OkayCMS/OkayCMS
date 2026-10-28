@@ -285,7 +285,7 @@ class Module
 
         $moduleNotExistsMsg = 'Module "' . $vendor . '/' . $moduleName . '" installed but not exists';
         trigger_error($moduleNotExistsMsg, E_USER_WARNING);
-        $this->logger->addWarning($moduleNotExistsMsg);
+        $this->logger->warning($moduleNotExistsMsg);
         return true;
     }
 
