@@ -128,6 +128,18 @@
                             </div>
                         </div>
 
+                        <div class="col-lg-4 col-md-6">
+                            <div class="heading_label">
+                                {$btr->settings_image_quality|escape}
+                                <i class="fn_tooltips" title="{$btr->settings_image_quality_notice|escape}">
+                                    {include file='svg_icon.tpl' svgId='icon_tooltips'}
+                                </i>
+                            </div>
+                            <div class="mb-1">
+                                <input name="image_quality" class="form-control" type="number" min="1" max="100" value="{$settings->image_quality|default:80|escape}" />
+                            </div>
+                        </div>
+
                         <div class="col-lg-4 col-md-6 mt-2">
                             <div class="fn_step-9">
                                 <div class="heading_label boxes_inline">{$btr->settings_catalog_preorder_not_in_stock|escape}</div>
