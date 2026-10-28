@@ -30,11 +30,17 @@ class CallbackController extends AbstractController
 
         $payment_data = json_decode(base64_decode((string) $data));
 
+        if (empty($payment_data) || empty($payment_data->order_id)) {
+            $this->response->setContent('Wrong data')->setStatusCode(400);
+            $this->response->sendContent();
+            exit;
+        }
+
         $orderId = intval(substr((string) $payment_data->order_id, 0, strpos((string) $payment_data->order_id, '-')));
-        $currency = $payment_data->currency;
-        $status = $payment_data->status;
-        $type = $payment_data->type;
-        $amount = $payment_data->amount;
+        $currency = $payment_data->currency ?? null;
+        $status = $payment_data->status ?? null;
+        $type = $payment_data->type ?? null;
+        $amount = $payment_data->amount ?? null;
 
 
         if ($status !== 'success') {
