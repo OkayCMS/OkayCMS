@@ -106,7 +106,7 @@
             <select class="selectpicker form-control mb-1" name="{if !$condition}new_conditions[condition_type][id][entities][]{else}conditions[{$condition->id}][entities][]{/if}" data-actions-box="true" multiple>
                 {function name=category_select_2 selected_id=$product_category level=0}
                     {foreach $categories as $category}
-                        <option value="{$category->id}" title="{$category->name}" {if $condition && in_array($category->id, $condition->entity_ids)} selected {/if}>{section name=sp loop=$level}&nbsp;&nbsp;&nbsp;&nbsp;{/section}{$category->name}</option>
+                        <option value="{$category->id}" title="{$category->name}" {if $condition && in_array($category->id, $condition->entity_ids|default:[])} selected {/if}>{section name=sp loop=$level}&nbsp;&nbsp;&nbsp;&nbsp;{/section}{$category->name}</option>
                         {category_select_2 categories=$category->subcategories selected_id=$selected_id  level=$level+1}
                     {/foreach}
                 {/function}
@@ -138,7 +138,7 @@
                 </div>
                 <select class="selectpicker form-control mb-1" name="conditions[{$condition->id}][entities][]" data-actions-box="true" multiple>
                     {foreach $condition->all_entities as $entity}
-                        <option value="{$entity->id}" {if in_array($entity->id, $condition->entity_ids)} selected {/if}>{$entity->value}</option>
+                        <option value="{$entity->id}" {if in_array($entity->id, $condition->entity_ids|default:[])} selected {/if}>{$entity->value}</option>
                     {/foreach}
                 </select>
             {/if}
@@ -154,7 +154,7 @@
             </div>
             <select class="selectpicker form-control mb-1" name="{if !$condition}new_conditions[condition_type][id][entities][]{else}conditions[{$condition->id}][entities][]{/if}" data-actions-box="true" multiple>
                 {foreach $brands as $brand}
-                    <option value="{$brand->id}" {if $condition && in_array($brand->id, $condition->entity_ids)} selected {/if}>{$brand->name}</option>
+                    <option value="{$brand->id}" {if $condition && in_array($brand->id, $condition->entity_ids|default:[])} selected {/if}>{$brand->name}</option>
                 {/foreach}
             </select>
         </div>

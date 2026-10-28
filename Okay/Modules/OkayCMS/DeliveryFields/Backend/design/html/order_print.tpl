@@ -1,5 +1,5 @@
 {foreach $deliveryFields as $field}
-    {if !in_array($order->delivery_id, $field->deliveries)}
+    {if !in_array($order->delivery_id, $field->deliveries|default:[])}
         {continue}
     {/if}
     <tr>

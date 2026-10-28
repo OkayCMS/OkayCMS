@@ -93,7 +93,7 @@
                                                                    name="delivery_fields[deliveries][{$key}][]"
                                                                    value="{$delivery->id|escape}"
                                                                    data-key="{$key}"
-                                                                   {if in_array($delivery->id, $deliveryField->deliveries)}checked{/if}
+                                                                   {if in_array($delivery->id, $deliveryField->deliveries|default:[])}checked{/if}
                                                             >
                                                             <label for="delivery_field_{$key}_{$deliveryKey}">
                                                                 {$delivery->name|escape}
