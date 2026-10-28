@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "877421db93ab459a1f72be779631070e",
+    "content-hash": "673b073773d933b027d217f079accd8e",
     "packages": [
         {
             "name": "aura/sql",
@@ -1033,16 +1033,16 @@
         },
         {
             "name": "orhanerday/open-ai",
-            "version": "5.3",
+            "version": "6.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/orhanerday/open-ai.git",
-                "reference": "4ba9c704197b91260c89a1dc147cf46f81824f02"
+                "reference": "24ef763272c9e4e61a74d40f1131b0e82e5d61ca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/orhanerday/open-ai/zipball/4ba9c704197b91260c89a1dc147cf46f81824f02",
-                "reference": "4ba9c704197b91260c89a1dc147cf46f81824f02",
+                "url": "https://api.github.com/repos/orhanerday/open-ai/zipball/24ef763272c9e4e61a74d40f1131b0e82e5d61ca",
+                "reference": "24ef763272c9e4e61a74d40f1131b0e82e5d61ca",
                 "shasum": ""
             },
             "require": {
@@ -1052,8 +1052,8 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.0",
-                "pestphp/pest": "^1.20",
-                "spatie/ray": "^1.28"
+                "pestphp/pest": "^1.23.1 || ^2.0 || ^3.0 || ^4.0",
+                "phpstan/phpstan": "^1.10 || ^2.0"
             },
             "type": "library",
             "autoload": {
@@ -1072,7 +1072,7 @@
                     "role": "Developer"
                 }
             ],
-            "description": "OpenAI GPT-3 Api Client in PHP",
+            "description": "OpenAI API client for PHP, with Responses, Chat, Images, and more",
             "homepage": "https://github.com/orhanerday/open-ai",
             "keywords": [
                 "open-ai",
@@ -1080,7 +1080,7 @@
             ],
             "support": {
                 "issues": "https://github.com/orhanerday/open-ai/issues",
-                "source": "https://github.com/orhanerday/open-ai/tree/5.3"
+                "source": "https://github.com/orhanerday/open-ai/tree/6.3.1"
             },
             "funding": [
                 {
@@ -1088,7 +1088,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-03-12T12:04:33+00:00"
+            "time": "2026-10-21T16:09:01+00:00"
         },
         {
             "name": "phpmailer/phpmailer",

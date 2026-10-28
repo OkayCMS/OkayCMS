@@ -55,7 +55,7 @@
 
         "dragonmantank/cron-expression": "^3.3",
 
-        "orhanerday/open-ai": "^5.0"
+        "orhanerday/open-ai": "^6.3"
     },
     "require-dev": {
         "maximebf/debugbar": "^1.18",
