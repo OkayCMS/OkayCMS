@@ -161,7 +161,7 @@ class CategoriesEntity extends Entity
         $this->buildFilter($filter);
         $matchedCategories = [];
         foreach ($this->filteredCategoryIds as $id) {
-            if (isset($this->allCategories[$id])) {
+            if (isset($id, $this->allCategories[$id])) {
                 $matchedCategories[$id] = $this->allCategories[$id];
             }
         }
@@ -182,7 +182,7 @@ class CategoriesEntity extends Entity
 
         $this->buildFilter($filter);
         foreach ($this->filteredCategoryIds as $id) {
-            if (isset($this->allCategories[$id])) {
+            if (isset($id, $this->allCategories[$id])) {
                 $this->flush();
                 return ExtenderFacade::execute([static::class, __FUNCTION__], $this->allCategories[$id], func_get_args());
             }
