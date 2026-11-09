@@ -5,9 +5,6 @@ use Okay\Core\EntityFactory;
 use Okay\Entities\ManagersEntity;
 use Okay\Core\Modules\Modules;
 
-if(!empty($_SERVER['HTTP_USER_AGENT'])){
-    session_name(md5($_SERVER['HTTP_USER_AGENT']));
-}
 session_start();
 
 chdir('../..');
