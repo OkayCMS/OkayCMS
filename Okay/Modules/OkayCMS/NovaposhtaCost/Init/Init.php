@@ -13,7 +13,6 @@ use Okay\Core\Design;
 use Okay\Core\EntityFactory;
 use Okay\Core\Modules\AbstractInit;
 use Okay\Core\Modules\EntityField;
-use Okay\Core\Scheduler\Schedule;
 use Okay\Core\ServiceLocator;
 use Okay\Entities\CurrenciesEntity;
 use Okay\Entities\PaymentsEntity;
@@ -29,7 +28,6 @@ use Okay\Modules\OkayCMS\NovaposhtaCost\Entities\NPDeliveryTypesEntity;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Entities\NPWarehousesEntity;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Extenders\BackendExtender;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Extenders\FrontExtender;
-use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPCacheHelper;
 
 class Init extends AbstractInit
 {
@@ -207,22 +205,6 @@ class Init extends AbstractInit
             }
         );
 
-        $this->registerSchedule(
-            (new Schedule([NPCacheHelper::class, 'cronUpdateCitiesCache']))
-                ->name('Parses NP cities to the db cache')
-                ->time('0 0 * * *')
-                ->overlap(false)
-                ->timeout(3600)
-        );
-
-        $this->registerSchedule(
-            (new Schedule([NPCacheHelper::class, 'cronUpdateWarehousesCache']))
-                ->name('Parses NP warehouses to the db cache')
-                ->time('10 0 * * *')
-                ->overlap(false)
-                ->timeout(3600)
-        );
-        
         $this->registerSmartyStaticClass(Init::class);
     }
 

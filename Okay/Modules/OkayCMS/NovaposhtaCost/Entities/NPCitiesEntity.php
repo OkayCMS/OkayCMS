@@ -5,6 +5,7 @@ namespace Okay\Modules\OkayCMS\NovaposhtaCost\Entities;
 
 
 use Okay\Core\Entity\Entity;
+use Okay\Modules\OkayCMS\NovaposhtaCost\DTO\NPCityDTO;
 
 class NPCitiesEntity extends Entity
 {
@@ -45,6 +46,38 @@ class NPCitiesEntity extends Entity
         return parent::update($ids, $object);
     }
 
+    public function getRefByNames(array $names)
+    {
+        if (empty($names)) {
+            return null;
+        }
+
+        $placeholders = [];
+        $values = [];
+        foreach (array_values($names) as $key => $name) {
+            $placeholders[] = ':name_' . $key;
+            $values['name_' . $key] = $name;
+        }
+
+        $sql = $this->queryFactory->newSqlQuery();
+        $sql->setStatement(sprintf("
+                SELECT npc.ref
+                FROM %s npc
+                INNER JOIN %s l ON l.city_id = npc.id AND l.name IN (%s)
+                LEFT JOIN %s npw ON npw.city_ref = npc.ref
+                GROUP BY npc.ref
+                ORDER BY COUNT(npw.id) DESC
+                LIMIT 1
+            ",
+            self::getTable(),
+            self::getLangTable(),
+            implode(', ', $placeholders),
+            NPWarehousesEntity::getTable()
+        ))->bindValues($values);
+        $this->db->query($sql);
+        return $this->db->result('ref');
+    }
+
     public function removeRedundant(string $updatedAt)
     {
         $sql = $this->queryFactory->newSqlQuery();
@@ -80,6 +113,11 @@ class NPCitiesEntity extends Entity
             foreach ($searchFields as $searchField) {
                 $keywordFilter[] = "{$searchField} LIKE :multi_lang_keyword_{$searchField}_{$keyNum}";
                 $this->select->bindValue("multi_lang_keyword_{$searchField}_{$keyNum}", $keyword . '%');
+
+                foreach (NPCityDTO::getTypePrefixes() as $prefixNum => $prefix) {
+                    $keywordFilter[] = "{$searchField} LIKE :multi_lang_keyword_{$searchField}_{$keyNum}_{$prefixNum}";
+                    $this->select->bindValue("multi_lang_keyword_{$searchField}_{$keyNum}_{$prefixNum}", $prefix . ' ' . $keyword . '%');
+                }
             }
             $subQuery->where('(' . implode(' OR ', $keywordFilter) . ')');
         }

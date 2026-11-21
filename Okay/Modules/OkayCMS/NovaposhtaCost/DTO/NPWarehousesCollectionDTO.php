@@ -8,23 +8,10 @@ class NPWarehousesCollectionDTO
      * @var NPWarehouseDTO[]
      */
     private array $warehouses = [];
-    private int $totalCount = 0;
 
-
-    /**
-     * @return int
-     */
-    public function getTotalCount(): int
+    public function isEmpty(): bool
     {
-        return $this->totalCount;
-    }
-
-    /**
-     * @param int $totalCount
-     */
-    public function setTotalCount(int $totalCount): void
-    {
-        $this->totalCount = $totalCount;
+        return empty($this->warehouses);
     }
 
     /**

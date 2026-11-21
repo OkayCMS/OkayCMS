@@ -8,7 +8,6 @@ class NPCitiesCollectionDTO
      * @var NPCityDTO[]
      */
     private array $cities = [];
-    private int $totalCount = 0;
 
     /**
      * @return NPCityDTO[]
@@ -27,26 +26,15 @@ class NPCitiesCollectionDTO
     }
 
     /**
-     * @return int
-     */
-    public function getTotalCount(): int
-    {
-        return $this->totalCount;
-    }
-
-    /**
-     * @param int $totalCount
-     */
-    public function setTotalCount(int $totalCount): void
-    {
-        $this->totalCount = $totalCount;
-    }
-
-    /**
      * @return array
      */
     public function getCitiesRefs(): array
     {
         return array_keys($this->cities);
+    }
+
+    public function isEmpty(): bool
+    {
+        return empty($this->cities);
     }
 }

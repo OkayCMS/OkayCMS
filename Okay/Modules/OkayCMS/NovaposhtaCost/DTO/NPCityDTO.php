@@ -4,6 +4,16 @@ namespace Okay\Modules\OkayCMS\NovaposhtaCost\DTO;
 
 class NPCityDTO
 {
+    private const TYPE_PREFIXES = [
+        'місто' => 'м.',
+        'село' => 'с.',
+        'селище' => 'с-ще',
+        'селище міського типу' => 'смт',
+        'город' => 'г.',
+        'поселок' => 'пос.',
+        'поселок городского типа' => 'пгт',
+    ];
+
     private string $name;
     private string $nameRu = '';
     private string $ref;
@@ -44,5 +54,16 @@ class NPCityDTO
     public function setNameRu(string $nameRu): void
     {
         $this->nameRu = $nameRu;
+    }
+
+    public static function getTypePrefixes(): array
+    {
+        return array_values(array_unique(self::TYPE_PREFIXES));
+    }
+
+    public static function addTypePrefix(string $name, string $type): string
+    {
+        $prefix = self::TYPE_PREFIXES[mb_strtolower(trim($type))] ?? '';
+        return $prefix !== '' ? $prefix . ' ' . $name : $name;
     }
 }

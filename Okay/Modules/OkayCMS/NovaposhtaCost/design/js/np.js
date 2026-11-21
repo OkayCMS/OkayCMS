@@ -48,6 +48,9 @@ init();
 $('select.city_novaposhta').select2(configParamsObj);
 
 $(document).on('change', 'select.fn_select_warehouses_novaposhta', set_warehouse);
+$(document).on('select2:open', 'select.fn_select_warehouses_novaposhta', function() {
+    $('.select2-container--open .select2-dropdown').addClass('np_select2_dropdown');
+});
 $(document).on('change', 'input[name="novaposhta_redelivery"]', calc_delivery_price);
 $(document).on('click', '.np_delivery_types_heading a', changeDeliveryType);
 
@@ -57,6 +60,12 @@ function init() {
     let city_ref = delivery_block.find('input[name="novaposhta_delivery_city_id"]').val();
     
     $('select.city_novaposhta').closest('.delivery_wrap').find('span.deliver_price').text('');
+    $('.np_delivery_types_block').each(function() {
+        show_warehouses_placeholder($(this));
+    });
+    $('.fn_delivery_novaposhta').each(function() {
+        $(this).data('np_need_city_text', $(this).closest('.delivery__item').find('.fn_delivery_price').text());
+    });
 
     $(document).on('change', 'input[name="delivery_id"]', calc_delivery_price);
     $(document).on('change', 'input[name="novaposhta_delivery_city_id"]', getWarehouses);
@@ -68,18 +77,57 @@ function init() {
     update_np_payments();
 }
 
+function mark_city_filled(cityInput) {
+    cityInput.parent().toggleClass('filled', $.trim(cityInput.val()).length > 0);
+}
+
+function show_warehouses_placeholder(deliveryTypesBlock) {
+    let placeholderSelect = $('<select class="fn_np_warehouses_placeholder" style="width: 100%;" disabled></select>')
+        .append($('<option value=""></option>').text(typeof form_enter_novaposhta_warehouses !== 'undefined' ? form_enter_novaposhta_warehouses : ''));
+
+    deliveryTypesBlock.find('.np_delivery_types_heading').html('').hide();
+    deliveryTypesBlock.find('.np_delivery_types_content').html('')
+        .append($('<div class="np_warehouses_placeholder"></div>').append(placeholderSelect));
+    placeholderSelect.select2({minimumResultsForSearch: Infinity});
+}
+
+function select_np_city(delivery_block, ref) {
+    if (delivery_block.find('input[name="novaposhta_delivery_city_id"]').val() === ref) {
+        return;
+    }
+
+    delivery_block.find('input[name="novaposhta_delivery_warehouse_id"]').val('');
+    delivery_block.find('select.fn_select_warehouses_novaposhta option:selected').prop('selected', false);
+    delivery_block.find('input[name="novaposhta_delivery_city_id"]').val(ref).trigger('change');
+}
+
+$(document).on('input', '.fn_delivery_novaposhta input.city_novaposhta', function() {
+    let cityInput = $(this);
+    if ($.trim(cityInput.val()) !== '') {
+        return;
+    }
+
+    let deliveryBlock = cityInput.closest('.fn_delivery_novaposhta');
+    deliveryBlock.find('.np_popular_cities a').removeClass('active');
+    deliveryBlock.find('input[name="novaposhta_delivery_warehouse_id"], input[name="novaposhta_delivery_price"], input[name="novaposhta_delivery_term"]').val('');
+    deliveryBlock.find('.term_novaposhta').hide().find('span').text('');
+    deliveryBlock.closest('.delivery__item').find('.fn_delivery_price').text(deliveryBlock.data('np_need_city_text') || '');
+
+    let cityIdInput = deliveryBlock.find('input[name="novaposhta_delivery_city_id"]');
+    if (cityIdInput.val()) {
+        cityIdInput.val('').trigger('change');
+    }
+});
+
 $( ".fn_delivery_novaposhta input.city_novaposhta" ).devbridgeAutocomplete({
     serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_city'],
     minChars: 1,
-    maxHeight: 320,
+    maxHeight: 360,
+    containerClass: 'autocomplete-suggestions np_autocomplete',
     noCache: true,
     onSelect: function(suggestion) {
-        let active_delivery = $('input[name="delivery_id"]:checked');
-        let delivery_block = active_delivery.closest('.delivery__item');
-
-        delivery_block.find('input[name="novaposhta_delivery_warehouse_id"]').val('');
-        delivery_block.find('select.fn_select_warehouses_novaposhta option:selected').prop('selected', false);
-        delivery_block.find('input[name="novaposhta_delivery_city_id"]').val(suggestion.data.ref).trigger('change');
+        mark_city_filled($(this));
+        select_np_city($('input[name="delivery_id"]:checked').closest('.delivery__item'), suggestion.data.ref);
     },
     formatResult: function(suggestion, currentValue) {
         var reEscape = new RegExp( '(\\' + ['/', '.', '*', '+', '?', '|', '(', ')', '[', ']', '{', '}', '\\'].join( '|\\' ) + ')', 'g' );
@@ -88,13 +136,56 @@ $( ".fn_delivery_novaposhta input.city_novaposhta" ).devbridgeAutocomplete({
     }
 });
 
+if (okay.router['OkayCMS_NovaposhtaCost_popular_cities'] && $('.fn_delivery_novaposhta input.city_novaposhta').length) {
+    $.ajax({
+        url: okay.router['OkayCMS_NovaposhtaCost_popular_cities'],
+        dataType: 'json',
+        success: function(data) {
+            if (!data || !data.cities || !data.cities.length) {
+                return;
+            }
+
+            $('.fn_delivery_novaposhta input.city_novaposhta').each(function() {
+                let cityInput = $(this);
+                let popularCities = $('<div class="np_popular_cities"></div>');
+                if (data.title) {
+                    popularCities.append($('<span class="np_popular_cities__title"></span>').text(data.title + ':'));
+                }
+                for (let city of data.cities) {
+                    popularCities.append($('<a href="javascript:;"></a>').text(city.name).data('ref', city.ref));
+                }
+                let cityGroup = cityInput.closest('.form__group');
+                (cityGroup.length ? cityGroup : cityInput).after(popularCities);
+            });
+        }
+    });
+
+    $(document).on('click', '.np_popular_cities a', function() {
+        let deliveryBlock = $(this).closest('.fn_delivery_novaposhta');
+        let cityInput = deliveryBlock.find('input.city_novaposhta');
+
+        cityInput.val($(this).text());
+        mark_city_filled(cityInput);
+        if (cityInput.devbridgeAutocomplete()) {
+            cityInput.devbridgeAutocomplete().hide();
+        }
+        select_np_city(deliveryBlock, String($(this).data('ref')));
+
+        deliveryBlock.find('.np_popular_cities a').removeClass('active');
+        $(this).addClass('active');
+        return false;
+    });
+}
+
 // Автокомплит адреса в корзине из справочника Новой Почты
 let streetAutocomplete = false;
 $( ".fn_delivery_novaposhta input.city_novaposhta_for_door" ).devbridgeAutocomplete({
     serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_city_for_door'],
+    containerClass: 'autocomplete-suggestions np_autocomplete',
     minChars:1,
     noCache: false,
     onSelect: function(suggestion) {
+        mark_city_filled($(this));
         let active_delivery = $('input[name="delivery_id"]:checked');
         let delivery_block = active_delivery.closest('.delivery__item');
         delivery_block.find('input[name="novaposhta_delivery_city_id"]').val(suggestion.ref).trigger('change');
@@ -105,8 +196,10 @@ $( ".fn_delivery_novaposhta input.city_novaposhta_for_door" ).devbridgeAutocompl
         if (true) {
             $(".fn_delivery_novaposhta input.fn_street").devbridgeAutocomplete({
                 serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_street'] + "?city_ref=" + suggestion.ref,
+                containerClass: 'autocomplete-suggestions np_autocomplete',
                 minChars:1,
                 noCache: false,
+                preventBadQueries: false,
                 onSearchStart: function(params) {
                     streetAutocomplete = true;
                 },
@@ -133,6 +226,10 @@ $( ".fn_delivery_novaposhta input.city_novaposhta_for_door" ).devbridgeAutocompl
     }
 });
 
+$(document).on('input', '.fn_delivery_novaposhta input.fn_street', function() {
+    $(this).closest('.fn_delivery_novaposhta').find('input[name=novaposhta_street_name]').val('');
+});
+
 $('[name="delivery_id"]').on('change', function() {
     if (Number($(this).data('module_id')) !== Number(okay.np_delivery_module_id)) {
         return;
@@ -145,7 +242,6 @@ function getWarehouses(e)
 {
     let active_delivery = $('input[name="delivery_id"]:checked');
     let delivery_block = active_delivery.closest('.delivery__item');
-    let warehousesBlock = delivery_block.find('.warehouses_novaposhta');
     let deliveryTypesBlock = delivery_block.find('.np_delivery_types_block');
     let deliveryTypesHeading = deliveryTypesBlock.find('.np_delivery_types_heading');
     let deliveryTypesContent = deliveryTypesBlock.find('.np_delivery_types_content');
@@ -153,10 +249,39 @@ function getWarehouses(e)
     let selectedWarehouseRef = delivery_block.find('input[name="novaposhta_delivery_warehouse_id"]').val();
     let selectedDeliveryType = deliveryTypesHeading.find('a.active').data('delivery_type');
 
-    $.ajax({
+    if (!deliveryTypesBlock.length) {
+        calc_delivery_price();
+        return;
+    }
+
+    let previousRequest = deliveryTypesBlock.data('np_request');
+    if (previousRequest) {
+        previousRequest.abort();
+    }
+
+    if (!cityRef) {
+        deliveryTypesBlock.removeClass('np_loading');
+        show_warehouses_placeholder(deliveryTypesBlock);
+        calc_delivery_price();
+        return;
+    }
+
+    deliveryTypesBlock.addClass('np_loading').find('select').prop('disabled', true);
+
+    let request = $.ajax({
         url: okay.router['OkayCMS_NovaposhtaCost_get_warehouses'],
         data: {city: cityRef},
         dataType: 'json',
+        complete: function(jqXHR, status) {
+            if (status !== 'abort') {
+                deliveryTypesBlock.removeClass('np_loading');
+            }
+        },
+        error: function(jqXHR, status) {
+            if (status !== 'abort') {
+                show_warehouses_placeholder(deliveryTypesBlock);
+            }
+        },
         success: function(data) {
             if (data.hasOwnProperty('success') && data.success) {
 
@@ -209,15 +334,13 @@ function getWarehouses(e)
                     deliveryTypesHeading.hide();
                 }
             } else {
-                warehousesBlock.hide();
-                warehousesBlock.find('.fn_select_warehouses_novaposhta')
-                    .html('')
-                    .attr('disabled', true);
+                show_warehouses_placeholder(deliveryTypesBlock);
             }
 
             calc_delivery_price();
         }
     });
+    deliveryTypesBlock.data('np_request', request);
 }
 
 function changeDeliveryType()
