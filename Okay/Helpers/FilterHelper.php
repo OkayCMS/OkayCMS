@@ -400,6 +400,9 @@ class FilterHelper
 
                 $prices = explode('_', $paramValues);
                 $currentPrices = ['min' => reset($prices), 'max' => end($prices)];
+                if (!is_numeric($currentPrices['min']) || !is_numeric($currentPrices['max'])) {
+                    return ExtenderFacade::execute(__METHOD__, false, func_get_args());
+                }
             }
         }
 
