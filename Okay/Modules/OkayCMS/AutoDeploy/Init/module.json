@@ -1,9 +1,26 @@
 {
-  "Okay": "4.3.4",
-  "version": "1.7.3",
+  "Okay": "4.5.3",
+  "version": "2.0.0",
   "moduleName": "Автоматическая сборка проекта",
   "vendor": {
     "email": "info@okay-cms.com",
     "site": "https://okay-cms.com"
+  },
+  "modifications": {
+    "backend": [
+      {
+        "file": "index.tpl",
+        "changes": [
+          {
+            "find": "<a href='index.php?controller=LicenseAdmin",
+            "appendBefore": "last_log.tpl"
+          },
+          {
+            "find": "admin_switches admin_switches_three",
+            "appendBefore": "header_update_button.tpl"
+          }
+        ]
+      }
+    ]
   }
 }
