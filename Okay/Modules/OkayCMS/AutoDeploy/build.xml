@@ -12,20 +12,39 @@
 
     <target name="git">
         <echo msg="Begin 'git checkout -- ${root.path}/'"/>
-        <exec command="git diff --name-status | xargs -0 >> ${log.checkout}" checkreturn="true" passthru="true" error="stdout"/>
-        <exec command="git ls-files ${root.path}/ --others --exclude-standard | xargs -0 >> ${log.untracked}" checkreturn="true" passthru="true" error="stdout"/>
-        <exec command="git checkout -- ${root.path}/" checkreturn="true" passthru="true" error="stdout"/>
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="git diff --name-status >> ${log.checkout} 2>&amp;1"/>
+        </exec>
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="git ls-files ${root.path}/ --others --exclude-standard >> ${log.untracked} 2>&amp;1"/>
+        </exec>
+
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="git checkout -- ${root.path}/ 2>&amp;1"/>
+        </exec>
 
         <echo msg="Begin 'git checkout ${branch}'"/>
-        <exec command="git checkout ${branch}" checkreturn="true" passthru="true" error="stdout"/>
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="git checkout ${branch} 2>&amp;1"/>
+        </exec>
 
         <echo msg="Begin 'git pull origin ${branch}'" />
-        <exec command="git pull origin ${branch}" checkreturn="true" passthru="true" error="stdout" />
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="git pull origin ${branch} 2>&amp;1"/>
+        </exec>
     </target>
-    
+
     <target name="composer">
         <echo msg="Begin 'composer install'" />
-        <exec command="COMPOSER_HOME='~/.composer/' ${php_path}php ${cmd.composer} install --working-dir ${root.path}" checkreturn="true" passthru="true" error="stdout" />
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="COMPOSER_HOME='~/.composer/' ${php_path}php ${cmd.composer} install --working-dir ${root.path} 2>&amp;1"/>
+        </exec>
     </target>
 
     <target name="clear_cache">
@@ -44,12 +63,20 @@
 
     <target name="migrate">
         <echo msg="Begin migration '${php_path}php ./cli/migrate.php'"/>
-        <exec command="${php_path}php ./cli/migrate.php" checkreturn="true" passthru="true" error="stdout"/>
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="${php_path}php ./cli/migrate.php 2>&amp;1"/>
+            <env key="HTTP_HOST" value="${http_host}"/>
+        </exec>
     </target>
 
     <target name="update_modules">
         <echo msg="Begin update modules '${php_path}php ./cli/update_modules.php'"/>
-        <exec command="${php_path}php ./cli/update_modules.php" checkreturn="true" passthru="true" error="stdout"/>
+        <exec executable="bash" checkreturn="true" passthru="true">
+            <arg value="-c"/>
+            <arg value="${php_path}php ./cli/update_modules.php 2>&amp;1"/>
+            <env key="HTTP_HOST" value="${http_host}"/>
+        </exec>
     </target>
 
     <target name="build" depends="vars, git, composer, migrate, update_modules, clear_cache"/>

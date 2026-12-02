@@ -1,3 +1,2 @@
-stdout
 log/*.log
 tmp/*.php

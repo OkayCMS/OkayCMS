@@ -28,22 +28,50 @@
             <div class="row d_flex">
                 <div class="col-lg-12 col-md-12 col-sm-12">
                     <div class="boxed" style="max-width: 800px;margin: 0 auto;">
+
+                        <div class="activity_of_switch_item mb-2">
+                            <div class="okay_switch okay_switch--nowrap clearfix">
+                                <label class="switch switch-default mr-1">
+                                    <input class="switch-input fn_ad_header_button_switch" name="deploy_show_header_button" value="1" type="checkbox"{if $settings->deploy_show_header_button|default:1} checked=""{/if}/>
+                                    <span class="switch-label"></span>
+                                    <span class="switch-handle"></span>
+                                </label>
+                                <label class="switch_label mr-0">{$btr->auto_deploy_show_header_button|escape}</label>
+                            </div>
+                            <small class="text-muted">{$btr->auto_deploy_show_header_button_hint|escape}</small>
+                        </div>
+
                         
                         {if $settings->deploy_build_channel && $settings->deploy_build_channel != 'local'}
                             <form method="post" enctype="multipart/form-data" action="{url controller='OkayCMS.AutoDeploy.AutoDeployAdmin@updateProject'}">
                                 <input type=hidden name="session_id" value="{$smarty.session.id}">
                                 <input type="hidden" name="lang_id" value="{$lang_id}" />
                                 <div class="form-group">
-                                    <button name="update" type="submit" class="btn btn_mini btn-secondary" value="1">Обновить проект с битбакета</button>
+                                    <button name="update" type="submit" class="btn btn_mini btn-secondary fn_ad_run_update" value="1">Обновить проект с битбакета</button>
                                 </div>
                             </form>
                         {/if}
                         
+                        {$adConflicts = $deploy_conflicts|default:['untracked' => [], 'modified' => []]}
+                        {$adDiverged = $deploy_divergence|default:['diverged' => false]}
+                        {if $adConflicts.untracked || $adConflicts.modified || $adDiverged.diverged}
+                            <div class="alert alert--icon alert--warning mb-2">
+                                <div class="alert__content">
+                                    <a href="#deploy_conflicts" class="fn_fancybox_button fn_ad_open_conflicts"><b>Сборка не прошла — открыть подробности</b></a>
+                                </div>
+                            </div>
+
+                            <div style="display:none;">
+                                <div id="deploy_conflicts">
+                                    {include file='deploy_conflicts.tpl'}
+                                </div>
+                            </div>
+                        {/if}
+
                         {if $settings->deploy_last_status_text}
                             <a href="#last_deploy_log" class="fn_fancybox_button">Лог последней сборки проекта</a>
-                            <div style="display:none;">
-                                <div id="last_deploy_log" style="min-width: 500px;min-height: 300px;">{$settings->deploy_last_status_text|nl2br}</div>
-                            </div>
+                            <a href="javascript:;" class="fn_ad_clear_log" style="margin-left:10px;color:#a35;">Очистить журнал</a>
+                            <span class="fn_ad_clear_log_result text_muted" style="margin-left:6px;"></span>
                         {/if}
                         
                         <h5 style="text-align: center;"><b>1</b> Основные правила</h5>
@@ -281,15 +309,22 @@ robots.txt
 </div>
 <script>
 
-    $('.fn_fancybox_button').on('click', function (e) {
+
+    $(document).on('click', '.fn_ad_clear_log', function (e) {
         e.preventDefault();
-        $.fancybox.open({
-            src: $(this).attr('href'),
-            type : 'inline',
-            touch:  false,
-        });
+        var $res = $('.fn_ad_clear_log_result');
+        $res.text('...');
+        $.post('index.php?controller=OkayCMS.AutoDeploy.AutoDeployAdmin@clearLog', {
+            session_id: $('input[name="session_id"]').first().val()
+        }, function (data) {
+            if (data && data.ok) {
+                location.reload();
+            } else {
+                $res.text((data && data.error) || 'ошибка');
+            }
+        }, 'json').fail(function () { $res.text('ошибка запроса'); });
     });
-    
+
     $('.fn_create_migration').on('click', function () {
         $.ajax({
             type: 'post',
@@ -321,6 +356,18 @@ robots.txt
         })
     });
     
+    $('.fn_ad_header_button_switch').on('change', function () {
+        $.ajax({
+            type: 'post',
+            dataType: 'json',
+            url: "{url controller='OkayCMS.AutoDeploy.AutoDeployAdmin@saveHeaderButton'}",
+            data: {
+                show: $(this).is(':checked') ? 1 : 0,
+                session_id: '{$smarty.session.id}',
+            },
+        })
+    });
+
     $('.fn_execute_migrations').on('click', function () {
         $.ajax({
             dataType: 'json',
