@@ -107,6 +107,10 @@ class GD extends AbstractResize
             $watermarkX = (int) round(min(($dstW-$owidth)*$this->watermarkOffsetX/100, $dstW));
             $watermarkY = (int) round(min(($dstH-$oheight)*$this->watermarkOffsetY/100, $dstH));
 
+            if (!imageistruecolor($dstImg)) {
+                imagepalettetotruecolor($dstImg);
+            }
+            imagealphablending($dstImg, true);
             imagecopy($dstImg, $overlay, $watermarkX, $watermarkY, 0, 0, $owidth, $oheight);
         }
 
