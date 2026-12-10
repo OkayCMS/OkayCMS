@@ -4,6 +4,7 @@
 namespace Okay\Core;
 
 
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\ChromePHPHandler;
 use Monolog\Handler\RotatingFileHandler;
 use Okay\Core\Console\Application AS ConsoleApplication;
@@ -273,12 +274,28 @@ $services = [
             Logger::DEBUG,
         ],
     ],
+    LineFormatter::class => [
+        'class' => LineFormatter::class,
+        'arguments' => [
+            "[%datetime%] %channel%.%level_name%: %message% %context% %extra%\n",   //  The format of the message
+            'Y-m-d H:i:s',   //    The format of the timestamp
+            new PR('logger.allow_inline_line_breaks'),   //  Whether to allow line breaks (\r, \n) within the log entry itself
+        ],
+    ],
     RotatingFileHandler::class => [
         'class' => RotatingFileHandler::class,
         'arguments' => [
             new PR('logger.file'),
             new PR('logger.max_files_rotation'),
             Logger::DEBUG,
+        ],
+        'calls' => [
+            [
+                'method' => 'setFormatter',
+                'arguments' => [
+                    new SR(LineFormatter::class),
+                ],
+            ],
         ],
     ],
     LoggerInterface::class => [
