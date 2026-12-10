@@ -42,8 +42,12 @@ php_locale_monetary = ru_RU
 php_locale_numeric = ru_RU
 php_locale_time = ru_RU
 ;php_timezone = Europe/Moscow
-debug_mode = false
+debug_mode = true
 tmp_dir = tmp/
+
+[logger]
+;Формат записи ошибок в файл логов, не в одну строку
+allow_inline_line_breaks = false
 
 [smarty]
 smarty_compile_check = true

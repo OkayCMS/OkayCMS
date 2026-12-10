@@ -29,6 +29,7 @@ return [
         'dir' => __DIR__ . '/../../log',
         'file' => __DIR__ . '/../../log/app.log',
         'max_files_rotation' => 10,
+        'allow_inline_line_breaks' => '{$allow_inline_line_breaks}',
     ],
     'db' => [
         'driver'   => '{$db_driver}',
