@@ -368,9 +368,14 @@ class ProductsHelper implements GetListInterface
             }
 
             foreach ($products as $product) {
+                $category = null;
+                if (!empty($product->main_category_id)) {
+                    $category = $categoriesEntity->findOne(['id' => $product->main_category_id]) ?: null;
+                }
+
                 $this->productMetadataHelper->setUp(
                     $product,
-                    $categoriesEntity->findOne(['id' => $product->main_category_id]),
+                    $category,
                     $brands[$product->brand_id] ?? null
                 );
 
