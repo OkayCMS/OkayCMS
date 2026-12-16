@@ -52,7 +52,7 @@ class SubscribeMailingAdmin extends IndexAdmin
         $subscribesCount = $subscribesEntity->count($filter);
         // Показать все страницы сразу
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $subscribesCount;
+            $filter['limit'] = max(1, $subscribesCount);
         }
         
         if ($filter['limit']>0) {

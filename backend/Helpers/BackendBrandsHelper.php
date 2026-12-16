@@ -279,7 +279,7 @@ class BackendBrandsHelper
     public function makePagination($brandsCount, $filter)
     {
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $brandsCount;
+            $filter['limit'] = max(1, $brandsCount);
         }
 
         if ($filter['limit']>0) {

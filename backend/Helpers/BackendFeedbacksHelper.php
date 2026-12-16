@@ -74,7 +74,7 @@ class BackendFeedbacksHelper
         $feedbacksCount = $this->feedbacksEntity->count($filter);
         // Показать все страницы сразу
         if($this->request->get('page') == 'all') {
-            $filter['limit'] = $feedbacksCount;
+            $filter['limit'] = max(1, $feedbacksCount);
         }
 
         $filter['sort'] = 'new_first';

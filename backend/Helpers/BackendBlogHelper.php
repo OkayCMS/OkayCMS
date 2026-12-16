@@ -113,7 +113,7 @@ class BackendBlogHelper
 
         $postsCount = $this->blogEntity->count($filter);
         if($this->request->get('page') == 'all') {
-            $filter['limit'] = $postsCount;
+            $filter['limit'] = max(1, $postsCount);
         }
 
         // Категории

@@ -131,7 +131,7 @@ class BackendUsersHelper
 
         // Показать все страницы сразу
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $this->usersEntity->count($filter);
+            $filter['limit'] = max(1, $this->usersEntity->count($filter));
         }
         
         return ExtenderFacade::execute(__METHOD__, $filter, func_get_args());

@@ -222,7 +222,7 @@ class BannersHelper
     public function makePagination($bannersImagesCount, $filter)
     {
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $bannersImagesCount;
+            $filter['limit'] = max(1, $bannersImagesCount);
         }
 
         if ($filter['limit'] > 0) {
