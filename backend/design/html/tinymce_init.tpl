@@ -1,8 +1,10 @@
 <script type="text/javascript" src="design/js/tinymce_jq/tinymce.min.js"></script>
+<script src="design/js/editor_actions.js"></script>
+{get_design_block block="admin_editor_actions"}
 
 <script>
     $(function(){
-        tinyMCE.init({literal}{{/literal}
+        OkayEditorActions.init(tinyMCE, {literal}{{/literal}
             document_base_url: '{$rootUrl}',
             selector: "textarea.editor_large, textarea.editor_small, textarea#format-custom",
             height: 600,
