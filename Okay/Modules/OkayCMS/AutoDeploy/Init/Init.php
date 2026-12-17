@@ -32,6 +32,8 @@ class Init extends AbstractInit
      */
     public function init()
     {
+        $this->addPermission('auto_deploy_run');
+        $this->addPermission('auto_deploy_force');
         $this->registerBackendController('AutoDeployAdmin');
         
         $this->addBackendControllerPermission('AutoDeployAdmin', self::PERMISSION);

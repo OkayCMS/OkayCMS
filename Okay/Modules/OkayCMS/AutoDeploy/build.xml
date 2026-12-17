@@ -5,48 +5,16 @@
         <resolvepath propertyName="root.path" file="../../../.."/>
         <echo msg="Root path: '${root.path}'" />
 
-        <property name="cmd.composer" value="./bin/composer.phar"/>
-        <property name="log.checkout" value="./log/checkout.log"/>
-        <property name="log.untracked" value="./log/untracked.log"/>
     </target>
-
-    <target name="git">
-        <echo msg="Begin 'git checkout -- ${root.path}/'"/>
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="git diff --name-status >> ${log.checkout} 2>&amp;1"/>
-        </exec>
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="git ls-files ${root.path}/ --others --exclude-standard >> ${log.untracked} 2>&amp;1"/>
-        </exec>
-
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="git checkout -- ${root.path}/ 2>&amp;1"/>
-        </exec>
-
-        <echo msg="Begin 'git checkout ${branch}'"/>
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="git checkout ${branch} 2>&amp;1"/>
-        </exec>
-
-        <echo msg="Begin 'git pull origin ${branch}'" />
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="git pull origin ${branch} 2>&amp;1"/>
-        </exec>
-    </target>
-
     <target name="composer">
-        <echo msg="Begin 'composer install'" />
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="COMPOSER_HOME='~/.composer/' ${php_path}php ${cmd.composer} install --working-dir ${root.path} 2>&amp;1"/>
+        <exec executable="${php_bin}" checkreturn="true" passthru="true">
+            <arg value="./bin/composer.phar"/>
+            <arg value="install"/>
+            <arg value="--no-interaction"/>
+            <arg value="--working-dir"/>
+            <arg value="${root.path}"/>
         </exec>
     </target>
-
     <target name="clear_cache">
         <echo msg="Clear compiled"/>
         <delete>
@@ -62,22 +30,18 @@
     </target>
 
     <target name="migrate">
-        <echo msg="Begin migration '${php_path}php ./cli/migrate.php'"/>
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="${php_path}php ./cli/migrate.php 2>&amp;1"/>
+        <exec executable="${php_bin}" checkreturn="true" passthru="true">
+            <arg value="./cli/migrate.php"/>
             <env key="HTTP_HOST" value="${http_host}"/>
         </exec>
     </target>
 
     <target name="update_modules">
-        <echo msg="Begin update modules '${php_path}php ./cli/update_modules.php'"/>
-        <exec executable="bash" checkreturn="true" passthru="true">
-            <arg value="-c"/>
-            <arg value="${php_path}php ./cli/update_modules.php 2>&amp;1"/>
+        <exec executable="${php_bin}" checkreturn="true" passthru="true">
+            <arg value="./cli/update_modules.php"/>
             <env key="HTTP_HOST" value="${http_host}"/>
         </exec>
     </target>
 
-    <target name="build" depends="vars, git, composer, migrate, update_modules, clear_cache"/>
+    <target name="build" depends="vars, composer, migrate, update_modules, clear_cache"/>
 </project>

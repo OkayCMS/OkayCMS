@@ -47,32 +47,14 @@
                                 <input type=hidden name="session_id" value="{$smarty.session.id}">
                                 <input type="hidden" name="lang_id" value="{$lang_id}" />
                                 <div class="form-group">
-                                    <button name="update" type="submit" class="btn btn_mini btn-secondary fn_ad_run_update" value="1">Обновить проект с битбакета</button>
+                                    <button name="update" type="submit" class="btn btn_mini btn-secondary fn_ad_run_update" value="1">{$btr->auto_deploy_header_update|escape}</button>
                                 </div>
                             </form>
                         {/if}
                         
-                        {$adConflicts = $deploy_conflicts|default:['untracked' => [], 'modified' => []]}
-                        {$adDiverged = $deploy_divergence|default:['diverged' => false]}
-                        {if $adConflicts.untracked || $adConflicts.modified || $adDiverged.diverged}
-                            <div class="alert alert--icon alert--warning mb-2">
-                                <div class="alert__content">
-                                    <a href="#deploy_conflicts" class="fn_fancybox_button fn_ad_open_conflicts"><b>Сборка не прошла — открыть подробности</b></a>
-                                </div>
-                            </div>
-
-                            <div style="display:none;">
-                                <div id="deploy_conflicts">
-                                    {include file='deploy_conflicts.tpl'}
-                                </div>
-                            </div>
-                        {/if}
-
-                        {if $settings->deploy_last_status_text}
-                            <a href="#last_deploy_log" class="fn_fancybox_button">Лог последней сборки проекта</a>
-                            <a href="javascript:;" class="fn_ad_clear_log" style="margin-left:10px;color:#a35;">Очистить журнал</a>
-                            <span class="fn_ad_clear_log_result text_muted" style="margin-left:6px;"></span>
-                        {/if}
+                        <button type="button" class="btn fn_ad_open">{$btr->ad_logs|escape}</button>
+                        <button type="button" class="btn fn_ad_clear_log">{$btr->ad_clear|escape}</button>
+                        <span class="fn_ad_clear_log_result"></span>
                         
                         <h5 style="text-align: center;"><b>1</b> Основные правила</h5>
                         <p>
@@ -320,9 +302,9 @@ robots.txt
             if (data && data.ok) {
                 location.reload();
             } else {
-                $res.text((data && data.error) || 'ошибка');
+                $res.text((data && data.error) || '{$btr->ad_failed|escape}');
             }
-        }, 'json').fail(function () { $res.text('ошибка запроса'); });
+        }, 'json').fail(function () { $res.text('{$btr->ad_failed|escape}'); });
     });
 
     $('.fn_create_migration').on('click', function () {
@@ -336,9 +318,9 @@ robots.txt
             },
             success: function(data) {
                 if (data === false) {
-                    alert('Укажите название миграции');
+                    alert('{$btr->ad_name|escape}');
                 } else {
-                    alert('Создана миграция ' + data);
+                    alert('{$btr->ad_created|escape} ' + data);
                 }
             }
         })
@@ -371,8 +353,11 @@ robots.txt
     $('.fn_execute_migrations').on('click', function () {
         $.ajax({
             dataType: 'json',
+            type: 'post',
+            data: {session_id: '{$smarty.session.id}'},
             url: "{url controller='OkayCMS.AutoDeploy.AutoDeployAdmin@executeMigrations'}",
             success: function (data) {
+                if (!data.ok) { alert('{$btr->ad_failed|escape}'); return; }
                 $('.fn_new_migrations').hide();
                 $('.fn_all_migrations_executed').show();
             }
