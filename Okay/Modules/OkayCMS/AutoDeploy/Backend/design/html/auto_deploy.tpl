@@ -52,8 +52,8 @@
                             </form>
                         {/if}
                         
-                        <button type="button" class="btn fn_ad_open">{$btr->ad_logs|escape}</button>
-                        <button type="button" class="btn fn_ad_clear_log">{$btr->ad_clear|escape}</button>
+                        <button type="button" class="btn fn_ad_open">{$btr->auto_deploy_logs|escape}</button>
+                        <button type="button" class="btn fn_ad_clear_log">{$btr->auto_deploy_clear|escape}</button>
                         <span class="fn_ad_clear_log_result"></span>
                         
                         <h5 style="text-align: center;"><b>1</b> Основные правила</h5>
@@ -302,9 +302,9 @@ robots.txt
             if (data && data.ok) {
                 location.reload();
             } else {
-                $res.text((data && data.error) || '{$btr->ad_failed|escape}');
+                $res.text((data && data.error) || '{$btr->auto_deploy_failed|escape}');
             }
-        }, 'json').fail(function () { $res.text('{$btr->ad_failed|escape}'); });
+        }, 'json').fail(function () { $res.text('{$btr->auto_deploy_failed|escape}'); });
     });
 
     $('.fn_create_migration').on('click', function () {
@@ -318,9 +318,9 @@ robots.txt
             },
             success: function(data) {
                 if (data === false) {
-                    alert('{$btr->ad_name|escape}');
+                    alert('{$btr->auto_deploy_name|escape}');
                 } else {
-                    alert('{$btr->ad_created|escape} ' + data);
+                    alert('{$btr->auto_deploy_created|escape} ' + data);
                 }
             }
         })
@@ -357,7 +357,7 @@ robots.txt
             data: {session_id: '{$smarty.session.id}'},
             url: "{url controller='OkayCMS.AutoDeploy.AutoDeployAdmin@executeMigrations'}",
             success: function (data) {
-                if (!data.ok) { alert('{$btr->ad_failed|escape}'); return; }
+                if (!data.ok) { alert('{$btr->auto_deploy_failed|escape}'); return; }
                 $('.fn_new_migrations').hide();
                 $('.fn_all_migrations_executed').show();
             }

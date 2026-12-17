@@ -1,19 +1,19 @@
 {if in_array('auto_deploy', $manager->permissions)}
-<button type="button" class="btn fn_ad_open">{$btr->ad_logs|escape}</button>
+<button type="button" class="btn fn_ad_open">{$btr->auto_deploy_logs|escape}</button>
 <div id="last_deploy_log" style="display:none;width:900px;max-width:95vw" data-session="{$smarty.session.id|escape}"
     data-initial="{$settings->deploy_status|escape}"
-    data-success="{$btr->ad_success|escape}"
-    data-failed="{$btr->ad_failed|escape}"
-    data-running="{$btr->ad_running|escape}"
-    data-busy="{$btr->ad_busy|escape}"
-    data-conflict="{$btr->ad_conflict|escape}"
-    data-denied="{$btr->ad_denied|escape}">
+    data-success="{$btr->auto_deploy_success|escape}"
+    data-failed="{$btr->auto_deploy_failed|escape}"
+    data-running="{$btr->auto_deploy_running|escape}"
+    data-busy="{$btr->auto_deploy_busy|escape}"
+    data-conflict="{$btr->auto_deploy_conflict|escape}"
+    data-denied="{$btr->auto_deploy_denied|escape}">
     <strong class="fn_ad_status"></strong>
     <div class="ad_tabs"></div>
     <pre style="max-height:60vh;overflow:auto;white-space:pre-wrap"></pre>
     {include file='deploy_conflicts.tpl'}
     {if in_array('auto_deploy_run', $manager->permissions)}
-        <button type="button" class="btn fn_ad_remove">{$btr->ad_remove|escape}</button>
+        <button type="button" class="btn fn_ad_remove">{$btr->auto_deploy_remove|escape}</button>
     {/if}
 </div>
 {literal}
