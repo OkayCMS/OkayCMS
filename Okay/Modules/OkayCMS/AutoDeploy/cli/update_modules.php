@@ -5,7 +5,7 @@ use Okay\Core\Modules\Modules;
 use Okay\Core\Request;
 use Okay\Modules\OkayCMS\AutoDeploy\Helpers\DeployHelper;
 
-$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?: getenv('HTTP_HOST', true);
+$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? getenv('HTTP_HOST', true);
 
 chdir(dirname(__DIR__, 5));
 

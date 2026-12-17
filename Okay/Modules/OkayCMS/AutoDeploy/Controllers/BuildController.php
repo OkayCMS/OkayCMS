@@ -14,17 +14,17 @@ class BuildController
     {
         
         $currentBuildKey = $settings->get('deploy_build_key');
-        if (empty($currentBuildKey)) {
-            $settings->set('deploy_last_status_text', "Empty deploy build key. Deploy is stopped!");
-            return false;
-        } elseif ($buildKey != $currentBuildKey) {
-            $settings->set('deploy_last_status_text', "Build key \"{$buildKey}\" is wrong. Deploy is stopped!");
+        if (!$currentBuildKey || !hash_equals((string)$currentBuildKey, (string)$buildKey)) {
+            http_response_code(403);
             return false;
         }
-
         ignore_user_abort(true);
         set_time_limit(0);
-        $deployHelper->executeHook($channel);
+        if (!$deployHelper->executeHook($channel)) {
+            http_response_code(409);
+            $response->setContent('Skipped or failed', RESPONSE_TEXT);
+            return false;
+        }
         
         $response->setContent('OK', RESPONSE_TEXT);
     }

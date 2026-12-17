@@ -14,58 +14,63 @@ class AutoDeployAdmin extends IndexAdmin
 {
     public function fetch(DeployHelper $deployHelper)
     {
-        $currentBuildKey = $this->settings->get('deploy_build_key');
-        if (empty($currentBuildKey)) {
-            $this->settings->set('deploy_build_key', md5(microtime()));
+        if (!$this->allowed('auto_deploy_run')) {
+            $this->response->setContent('<button type="button" class="btn fn_ad_open">AutoDeploy</button>');
+            return;
         }
-        
+        if (!$this->settings->get('deploy_build_key')) {
+            $this->settings->set('deploy_build_key', bin2hex(random_bytes(32)));
+        }
         $this->design->assign('new_migrations', $deployHelper->getNewMigrations());
-        $this->design->assign('deploy_conflicts', $deployHelper->getConflicts());
-        $this->design->assign('deploy_divergence', $deployHelper->getDivergence());
-
         $this->response->setContent($this->design->fetch('auto_deploy.tpl'));
     }
 
-    public function takeRepositoryVersion(DeployHelper $deployHelper)
+    private function allowed($permission)
     {
-        if (!$this->request->method('POST')) {
-            $this->response->setContent(json_encode(['error' => 'post_required']), RESPONSE_JSON);
-            return;
+        return in_array($permission, (array)$this->manager->permissions, true);
+    }
+
+    private function authorize($permission = 'auto_deploy_run')
+    {
+        if (!$this->request->method('POST') || !session_id() ||
+            $this->request->post('session_id') !== session_id() ||
+            !$this->allowed('auto_deploy') || !$this->allowed($permission)) {
+            $this->json(['ok' => false, 'status' => 'denied']);
+            return false;
         }
+        return true;
+    }
 
-        $result = $deployHelper->takeRepositoryVersion((bool)$this->request->post('keep_copies'));
-
-        $this->response->setContent(json_encode($result), RESPONSE_JSON);
+    private function json($data)
+    {
+        $this->response->setContent(json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE), RESPONSE_JSON);
     }
 
     public function getLog(DeployHelper $deployHelper)
     {
-        $this->response->setContent(json_encode(['entries' => $deployHelper->getLogEntries()]), RESPONSE_JSON);
+        if ($this->authorize('auto_deploy')) {
+            $this->json($deployHelper->logs($this->request->post('id'), $this->request->post('offset')));
+        }
     }
 
     public function closeLog(DeployHelper $deployHelper)
     {
-        if ($this->request->method('POST')) {
-            $deployHelper->closeLogEntry((string)$this->request->post('id'));
+        if ($this->authorize()) {
+            $id = (string)$this->request->post('id');
+            $this->json($deployHelper->removeLogs($id === '*' ? '' : $id));
         }
-
-        $this->response->setContent(json_encode(['ok' => true]), RESPONSE_JSON);
     }
 
-    public function clearLog()
+    public function clearLog(DeployHelper $deployHelper)
     {
-        if (!$this->request->method('POST')) {
-            $this->response->setContent(json_encode(['error' => 'post_required']), RESPONSE_JSON);
-            return;
+        if ($this->authorize()) {
+            $this->json($deployHelper->removeLogs('*'));
         }
-
-        $this->settings->set('deploy_last_status_text', '');
-        $this->settings->set('deploy_last_time', '');
-        $this->response->setContent(json_encode(['ok' => true]), RESPONSE_JSON);
     }
 
     public function createMigration(DeployHelper $deployHelper)
     {
+        if (!$this->authorize()) { return; }
         $result = false;
         
         if ($migrationName = $this->request->post('migration_name')) {
@@ -79,16 +84,14 @@ class AutoDeployAdmin extends IndexAdmin
     
     public function saveChannel()
     {
+        if (!$this->authorize()) { return; }
         $this->settings->set('deploy_build_channel', $this->request->post('channel'));
         $this->response->setContent(true, RESPONSE_JSON);
     }
     
     public function saveHeaderButton()
     {
-        if (!$this->request->method('POST') || $this->request->post('session_id') !== session_id()) {
-            $this->response->setContent(json_encode(['error' => 'session_expired']), RESPONSE_JSON);
-            return;
-        }
+        if (!$this->authorize()) { return; }
 
         $this->settings->set('deploy_show_header_button', $this->request->post('show', 'int') ? 1 : 0);
         $this->response->setContent(json_encode(['ok' => true]), RESPONSE_JSON);
@@ -96,39 +99,27 @@ class AutoDeployAdmin extends IndexAdmin
 
     public function executeMigrations(DeployHelper $deployHelper)
     {
-        $deployHelper->executeMigrations();
-        $this->response->setContent(true, RESPONSE_JSON);
+        if ($this->authorize()) {
+            $this->json($deployHelper->locked(static function () use ($deployHelper) {
+                $deployHelper->executeMigrations();
+                return ['ok' => true];
+            }));
+        }
     }
-    
+
     public function updateProject(DeployHelper $deployHelper)
     {
-        $channel = $this->settings->get('deploy_build_channel');
-        if ($this->request->post('update') && $channel) {
-            ignore_user_abort(true);
-            set_time_limit(0);
-            session_write_close();
-            $deployHelper->updateProject($channel);
-        }
-
-        if ($this->request->post('ajax')) {
-            $conflicts  = $deployHelper->getConflicts();
-            $divergence = $deployHelper->getDivergence();
-            $dialog     = '';
-            if ($conflicts['untracked'] || $conflicts['modified'] || $divergence['diverged']) {
-                $this->design->assign('adConflicts', $conflicts);
-                $this->design->assign('adDiverged', $divergence);
-                $dialog = $this->design->fetch('deploy_conflicts.tpl');
-            }
-
-            $this->response->setContent(json_encode([
-                'ok'     => (bool)$channel,
-                'log'    => (string)$this->settings->get('deploy_last_status_text'),
-                'time'   => $deployHelper->getLastDeployTime(),
-                'dialog' => $dialog,
-            ]), RESPONSE_JSON);
+        if (!$this->authorize()) { return; }
+        $token = (string)$this->request->post('confirm');
+        if ($token !== '' && !$this->authorize('auto_deploy_force')) { return; }
+        $branch = $deployHelper->getBranch($this->settings->get('deploy_build_channel'));
+        if (!$branch) {
+            $this->json(['ok' => false, 'status' => 'failed']);
             return;
         }
-
-        Response::redirectTo(Request::getDomainWithProtocol() . $this->request->url(['controller' => 'OkayCMS.AutoDeploy.AutoDeployAdmin']));
+        ignore_user_abort(true);
+        set_time_limit(0);
+        session_write_close();
+        $this->json($deployHelper->updateProject($branch, 'admin:'.$this->manager->login, $token));
     }
 }
