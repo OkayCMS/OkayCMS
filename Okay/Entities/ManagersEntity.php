@@ -108,8 +108,21 @@ class ManagersEntity extends Entity
         }
         
         if (isset($manager->permissions) && is_array($manager->permissions)) {
-            if (count(array_diff($managersCore->getAllPermissions(), $manager->permissions))>0) {
-                $manager->permissions = implode(",", array_intersect($managersCore->getAllPermissions(), $manager->permissions));
+            // Keep prior grants when an inactive module cannot render its checkboxes.
+            $hidden = [];
+            $keepExplicit = false;
+            if (is_numeric($id) && !in_array('ai_assistant_settings', $managersCore->getAllPermissions(), true)) {
+                $this->db->query($this->queryFactory->newSelect()->from(self::getTable())
+                    ->cols(['permissions'])->where('id = ?', (int)$id));
+                $saved = $this->db->result('permissions');
+                if (is_string($saved)) {
+                    $keepExplicit = true;
+                    $hidden = array_intersect(['ai_assistant_settings', 'ai_assistant_generate', 'ai_assistant_translate'],
+                        array_map('trim', explode(',', $saved)));
+                }
+            }
+            if ($keepExplicit || count(array_diff($managersCore->getAllPermissions(), $manager->permissions))>0) {
+                $manager->permissions = implode(",", array_merge($hidden, array_intersect($managersCore->getAllPermissions(), $manager->permissions)));
             } else {
                 // все права
                 $manager->permissions = null;

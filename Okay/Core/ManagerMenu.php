@@ -542,6 +542,12 @@ class ManagerMenu
 
         // Разрешения для модулей добавляем без переводов, в качестве имени идёт Vendor/Module
         foreach ($this->managers->getModulesPermissions() as $permission=>$vendorModuleName) {
+            if (strpos($permission, 'ai_assistant_') === 0 && $vendorModuleName === 'OkayCMS/AiAssistant') {
+                if ($permission !== 'ai_assistant_settings') {
+                    $permissionMenu['left_modules'][$permission] = $btr->$permission;
+                }
+                continue;
+            }
             $permissionMenu['left_modules'][$permission] = $vendorModuleName;
         }
 

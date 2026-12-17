@@ -147,6 +147,23 @@ $design->setCompiledDir('backend/design/compiled');
 $design->setTemplatesDir('backend/design/html');
 $modulesBackendControllers = $modules->getBackendControllers();
 
+// Temporary bridge until the legacy controllers are retired.
+$assistantActive = in_array('OkayCMS.AiAssistant.AiAssistantAdmin', $modulesBackendControllers, true);
+$assistantMigrated = $assistantActive || $DI->get(\Okay\Core\Settings::class)->get('ai_assistant_transition');
+$design->assign('aa_migrated', $assistantMigrated);
+if ($assistantMigrated) {
+    $managerMenu->removeMenuItem('left_settings', 'left_setting_open_ai_title');
+    if (in_array(strtolower(str_replace('.', '', $backendControllerName)), ['openaiadmin', 'settingsopenaiadmin'], true)) {
+        http_response_code(410);
+        exit;
+    }
+}
+if (stripos($backendControllerName, 'OkayCMS.AiAssistant.') === 0 &&
+    (!$assistantActive || !in_array($backendControllerName, $modulesBackendControllers, true) || $methodName !== 'fetch')) {
+    http_response_code(403);
+    exit;
+}
+
 foreach ($modulesBackendControllers as $backendController) {
     $managerMenu->addCommonModuleController($backendController);
 }
