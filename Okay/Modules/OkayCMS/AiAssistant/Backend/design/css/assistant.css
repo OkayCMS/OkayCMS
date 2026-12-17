@@ -1,0 +1,17 @@
+.aa {width:min(880px,94vw);padding:22px;color:#203650;background:#fff;border:0;border-radius:10px}
+dialog.aa {margin:auto;max-height:88vh;overflow:auto;box-shadow:0 12px 60px #14274638}
+dialog.aa::backdrop {background:#10274370}
+.aa [hidden] {display:none!important}
+.aa fieldset {border:0;border-bottom:1px solid #dde6ed;margin:18px 0;padding:0 0 16px}
+.aa label,.aa summary {display:block;margin:12px 0 5px;width:100%}
+.aa summary {cursor:pointer;color:#0052b8;font-weight:600}
+.aa summary::before {content:'+ ';font-weight:bold}
+.aa details[open]>summary::before {content:'− '}
+.aa legend {font-size:18px;font-weight:600}
+.aa-buttons {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.aa-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.aa pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fb;padding:12px;max-height:34vh;overflow:auto}
+.aa footer {position:sticky;bottom:0;background:white;padding:12px 0}
+.aa [role=status] {color:#0052b8;font-weight:600}
+.aa [data-conflict] {color:#a33322}
+.aa textarea.form-control {height:auto;min-height:76px}

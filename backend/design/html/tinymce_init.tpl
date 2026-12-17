@@ -1,8 +1,10 @@
 <script type="text/javascript" src="design/js/tinymce_jq/tinymce.min.js"></script>
+<script src="design/js/editor_actions.js"></script>
+{get_design_block block="admin_editor_actions"}
 
 <script>
     $(function(){
-        tinyMCE.init({literal}{{/literal}
+        OkayEditorActions.init(tinyMCE, {literal}{{/literal}
             document_base_url: '{$rootUrl}',
             selector: "textarea.editor_large, textarea.editor_small, textarea#format-custom",
             height: 600,
@@ -17,7 +19,7 @@
             mobile: 'false',
             toolbar_items_size : 'small',
             menubar:'file edit insert view format table tools',
-            toolbar1: "undo redo|styleselect| fontselect |fontsizeselect | OpenAiButton |forecolor backcolor blocks | bold italic underline strikethrough blockquote | alignleft aligncenter alignright | numlist bullist checklist | table | link unlink| image media emoticons  | fullscreen preview codesample code",
+            toolbar1: "undo redo|styleselect| fontselect |fontsizeselect |{if !$aa_migrated} OpenAiButton |{/if}forecolor backcolor blocks | bold italic underline strikethrough blockquote | alignleft aligncenter alignright | numlist bullist checklist | table | link unlink| image media emoticons  | fullscreen preview codesample code",
 
                 {literal}
             table_class_list:[
@@ -116,6 +118,7 @@
                     }));
                 {/if}
 
+                {if !$aa_migrated}
                 let textarea = $('#' + editor.id);
                 if (!textarea.size()) {
                     textarea = $('[name="' + editor.id + '"]');
@@ -139,6 +142,7 @@
                 }
             }
 
+                {/if}
             {literal}}{/literal});
     });
 
