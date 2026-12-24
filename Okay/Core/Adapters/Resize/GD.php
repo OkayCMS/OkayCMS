@@ -10,24 +10,41 @@ class GD extends AbstractResize
     public function resize($srcFile, $dstFile, $maxW, $maxH, $setWatermark = false, $crop_params = [])
     {
         // Параметры исходного изображения
-        @list($srcW, $srcH, $srcType) = array_values(getimagesize($srcFile));
-        $srcType = image_type_to_mime_type($srcType);
+        $imageInfo = @getimagesize($srcFile);
+        if (!is_array($imageInfo)) {
+            return false;
+        }
 
-        if(empty($srcW) || empty($srcH) || empty($srcType)) {
+        $values = array_values($imageInfo);
+        $srcW = $values[0] ?? 0;
+        $srcH = $values[1] ?? 0;
+        $srcTypeId = $values[2] ?? null;
+
+        if (empty($srcW) || empty($srcH) || !is_int($srcTypeId)) {
+            return false;
+        }
+
+        $srcType = image_type_to_mime_type($srcTypeId);
+        if ($srcType === false || empty($srcType)) {
             return false;
         }
 
         // Нужно ли обрезать?
         if ($setWatermark === false && ($srcW <= $maxW) && ($srcH <= $maxH)) {
             // Нет - просто скопируем файл
-            if (!copy($srcFile, $dstFile)) {
+            if (!@copy($srcFile, $dstFile)) {
                 return false;
             }
             return true;
         }
 
         // Размеры превью при пропорциональном уменьшении
-        @list($dstW, $dstH) = $this->calcContainSize($srcW, $srcH, $maxW, $maxH);
+        $containSize = $this->calcContainSize($srcW, $srcH, $maxW, $maxH);
+        if (!is_array($containSize) || count($containSize) < 2) {
+            return false;
+        }
+
+        list($dstW, $dstH) = $containSize;
 
         // Читаем изображение
         switch ($srcType) {
@@ -40,6 +57,12 @@ class GD extends AbstractResize
             case 'image/png':
                 $srcImg = imageCreateFromPng($srcFile);
                 imagealphablending($srcImg, true);
+                break;
+            case 'image/webp':
+                if (!function_exists('imagecreatefromwebp')) {
+                    return false;
+                }
+                $srcImg = imagecreatefromwebp($srcFile);
                 break;
             default:
                 return false;
@@ -130,6 +153,12 @@ class GD extends AbstractResize
             case 'image/png':
                 imagesavealpha($dstImg, true);
                 return imagePng($dstImg, $dstFile, $this->imageQuality);
+            case 'image/webp':
+                if (!function_exists('imagewebp')) {
+                    return false;
+                }
+                imagesavealpha($dstImg, true);
+                return imagewebp($dstImg, $dstFile, 80);
             default:
                 return false;
         }
