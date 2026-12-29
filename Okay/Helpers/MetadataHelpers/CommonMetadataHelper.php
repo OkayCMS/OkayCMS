@@ -51,7 +51,7 @@ class CommonMetadataHelper implements MetadataInterface
     public function getH1Template(): string
     {
         if (empty($this->h1) && $this->page) {
-            $this->h1 = empty($this->page->name_h1) ? $this->page->name : $this->page->name_h1;
+            $this->h1 = (string) (empty($this->page->name_h1) ? $this->page->name : $this->page->name_h1);
         }
         
         return ExtenderFacade::execute([static::class, __FUNCTION__], $this->h1, func_get_args());
@@ -71,7 +71,7 @@ class CommonMetadataHelper implements MetadataInterface
     public function getDescriptionTemplate(): string
     {
         if (empty($this->description) && $this->page) {
-            $this->description = $this->page->description;
+            $this->description = (string) $this->page->description;
         }
         
         return ExtenderFacade::execute([static::class, __FUNCTION__], $this->description, func_get_args());
@@ -83,7 +83,7 @@ class CommonMetadataHelper implements MetadataInterface
     public function getMetaTitleTemplate(): string
     {
         if (empty($this->metaTitle) && $this->page) {
-            $this->metaTitle = $this->page->meta_title;
+            $this->metaTitle = (string) $this->page->meta_title;
         }
         
         return ExtenderFacade::execute([static::class, __FUNCTION__], $this->metaTitle, func_get_args());
@@ -95,7 +95,7 @@ class CommonMetadataHelper implements MetadataInterface
     public function getMetaKeywordsTemplate(): string
     {
         if (empty($this->metaKeywords) && $this->page) {
-            $this->metaKeywords = $this->page->meta_keywords;
+            $this->metaKeywords = (string) $this->page->meta_keywords;
         }
         
         return ExtenderFacade::execute([static::class, __FUNCTION__], $this->metaKeywords, func_get_args());
@@ -107,7 +107,7 @@ class CommonMetadataHelper implements MetadataInterface
     public function getMetaDescriptionTemplate(): string
     {
         if (empty($this->metaDescription) && $this->page) {
-            $this->metaDescription = $this->page->meta_description;
+            $this->metaDescription = (string) $this->page->meta_description;
         }
         
         return ExtenderFacade::execute([static::class, __FUNCTION__], $this->metaDescription, func_get_args());
