@@ -1258,7 +1258,7 @@ class imageLib {
 		imagecopy($comp, $filter, 0, 0, 0, 0, $width, $height);
 		imagecopymerge($im, $comp, 0, 0, 0, 0, $width, $height, $amount);
 
-		imagedestroy($comp);
+		if (PHP_VERSION_ID < 80000) { imagedestroy($comp); }
 
 		return $im;
 	}
@@ -1386,8 +1386,8 @@ class imageLib {
 
 		$this->imageResized = $final;
 
-		imagedestroy($li);
-		imagedestroy($im);
+		if (PHP_VERSION_ID < 80000) { imagedestroy($li); }
+		if (PHP_VERSION_ID < 80000) { imagedestroy($im); }
 	}
 
 
@@ -1658,7 +1658,7 @@ class imageLib {
 				$blurWidth, $height + $blurHeight * (1 - $t),  // Point 7 (x, y)
 				$blurWidth * $t, $height      // Point 8 (x, y)
 			);
-			imagepolygon($shadow, $points, 8, $colour);
+			if (PHP_VERSION_ID < 80100) { imagepolygon($shadow, $points, 8, $colour); } else { imagepolygon($shadow, $points, $colour); }
 		}
 
 		for ($i = 0; $i <= STEPS; $i++)
@@ -1720,9 +1720,9 @@ class imageLib {
 
 		$this->imageResized = $rgb;
 
-		imagedestroy($image);
-		imagedestroy($newImage);
-		imagedestroy($shadow);
+		if (PHP_VERSION_ID < 80000) { imagedestroy($image); }
+		if (PHP_VERSION_ID < 80000) { imagedestroy($newImage); }
+		if (PHP_VERSION_ID < 80000) { imagedestroy($shadow); }
 	}
 
 
@@ -3720,7 +3720,7 @@ class imageLib {
 	{
 		if (is_resource($this->imageResized))
 		{
-			imagedestroy($this->imageResized);
+			if (PHP_VERSION_ID < 80000) { imagedestroy($this->imageResized); }
 		}
 	}
 

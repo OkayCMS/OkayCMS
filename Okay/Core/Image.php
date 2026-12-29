@@ -122,7 +122,12 @@ class Image
      */
     public function resize($filename, $imageSizes, $originalImagesDir = null, $resizedImagesDir = null)
     {
-        list($sourceFile, $width , $height, $setWatermark, $cropParams, $pseudoWebp) = $this->getResizeParams($filename);
+        if (!$resizeParams = $this->getResizeParams($filename)) {
+            $this->response->setStatusCode(404)->sendHeaders();
+            exit();
+        }
+
+        list($sourceFile, $width , $height, $setWatermark, $cropParams, $pseudoWebp) = $resizeParams;
         $size = $width . 'x' . $height . ($setWatermark === true ? 'w' : '');
 
         if (!is_array($imageSizes)) {
