@@ -103,15 +103,22 @@ class OpenAiHelper
             ];
         }
 
-        $chat = $this->openAi->chat([
-            'model' => $this->model,
-            'messages' => $messages,
-            'temperature' => $this->temperature,
-            'max_tokens' => $this->maxTokens,
-            'frequency_penalty' => $this->frequencyPenalty,
-            'presence_penalty' => $this->presencePenalty,
-            'stream' => !empty($stream),
-        ], $stream);
+        try {
+            $chat = $this->openAi->chat([
+                'model' => $this->model,
+                'messages' => $messages,
+                'temperature' => $this->temperature,
+                'max_tokens' => $this->maxTokens,
+                'frequency_penalty' => $this->frequencyPenalty,
+                'presence_penalty' => $this->presencePenalty,
+                'stream' => !empty($stream),
+            ], $stream);
+        } catch (\Exception $e) {
+            if (!empty($stream)) {
+                $stream(null, 'data: ' . json_encode(['error' => ['message' => $e->getMessage()]]) . "\n");
+            }
+            return null;
+        }
 
         if (empty($stream)) {
             $response = json_decode($chat);
@@ -122,7 +129,11 @@ class OpenAiHelper
 
     private function getModels(): ?array
     {
-        $response = $this->openAi->listModels();
+        try {
+            $response = $this->openAi->listModels();
+        } catch (\Exception $e) {
+            return null;
+        }
 
         $models = json_decode($response, true);
         if (json_last_error() === JSON_ERROR_NONE && isset($models['data'])) {
