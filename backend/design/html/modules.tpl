@@ -84,7 +84,20 @@
                     </button>
                 </div>
             </div>
-            <div class="okay_list products_list bg_white mb-1 fn_sort_list">
+            <div class="row mb-1">
+                <div class="col-lg-5 col-md-6 col-sm-12">
+                    <input type="text" class="form-control fn_modules_search"
+                           placeholder="{$btr->modules_search_placeholder|escape}" autocomplete="off">
+                </div>
+                {if $sort}
+                    <div class="col-lg-7 col-md-6 col-sm-12 mt-q">
+                        <span class="text_muted">{$btr->modules_sorted_note|escape}</span>
+                        <a href="{url sort=null}">{$btr->modules_sort_manual|escape}</a>
+                    </div>
+                {/if}
+            </div>
+
+            <div class="okay_list products_list bg_white mb-1 {if !$sort}fn_sort_list{/if}">
                 <input type="hidden" name="session_id" value="{$smarty.session.id}">
                 {*Шапка таблицы*}
                 <div class="okay_list_head">
@@ -94,16 +107,24 @@
                         <label class="okay_ckeckbox" for="check_all_1"></label>
                     </div>
                     <div class="okay_list_heading okay_list_photo">{$btr->general_photo|escape}</div>
-                    <div class="okay_list_heading okay_list_module_name">{$btr->general_name|escape}</div>
+                    <div class="okay_list_heading okay_list_module_name {if $sort == 'name'}name active{elseif $sort == 'name_desc'}name_desc active{/if}">
+                        <a href="{if $sort == 'name'}{url sort='name_desc'}{else}{url sort='name'}{/if}" style="white-space: nowrap;">
+                            {$btr->general_name|escape} {include file='svg_icon.tpl' svgId='sorting'}
+                        </a>
+                    </div>
                     <div class="okay_list_heading okay_list_module_license_status hidden-md-down">{$btr->general_status|escape}</div>
                     <div class="okay_list_heading okay_list_module_version hidden-md-down">{$btr->module_version|escape}</div>
-                    <div class="okay_list_heading okay_list_status">{$btr->general_enable|escape}</div>
+                    <div class="okay_list_heading okay_list_status {if $sort == 'enabled'}enabled active{elseif $sort == 'enabled_desc'}enabled_desc active{/if}">
+                        <a href="{if $sort == 'enabled'}{url sort='enabled_desc'}{else}{url sort='enabled'}{/if}" style="white-space: nowrap;">
+                            {$btr->general_enable|escape} {include file='svg_icon.tpl' svgId='sorting'}
+                        </a>
+                    </div>
                     <div class="okay_list_heading okay_list_setting okay_list_products_setting">{$btr->general_activities|escape}</div>
                     <div class="okay_list_heading okay_list_close"></div>
                 </div>
 
                 {*Параметры элемента*}
-                <div class="deliveries_wrap okay_list_body sortable fn_modules_list">
+                <div class="deliveries_wrap okay_list_body {if !$sort}sortable {/if}fn_modules_list">
                     {include 'module_list.tpl'}
                 </div>
 
@@ -204,5 +225,33 @@
         }).done(function(response) {
             window.location.replace(destination);
         });
+    });
+
+    $(document).on('input', '.fn_modules_search', function () {
+        let query = $(this).val().toLowerCase().trim();
+        $('.fn_modules_list .fn_row').each(function () {
+            $(this).toggle(query === '' || $(this).text().toLowerCase().indexOf(query) !== -1);
+        });
+    });
+
+    $(document).on('keydown', '.fn_modules_search', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    });
+
+    function getModulesOrder() {
+        return $('.fn_modules_list input[name^="positions["]').map(function () {
+            return this.name;
+        }).get().join();
+    }
+
+    let initialModulesOrder = getModulesOrder();
+
+    $(document).on('submit', '.fn_form_list', function () {
+        $('.fn_modules_list .fn_row:hidden input[name="check[]"]').prop('disabled', true);
+        if (getModulesOrder() === initialModulesOrder) {
+            $('.fn_modules_list input[name^="positions["]').prop('disabled', true);
+        }
     });
 </script>
