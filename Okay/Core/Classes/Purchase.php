@@ -9,6 +9,7 @@ use Okay\Core\Modules\Extender\ExtenderFacade;
 use Okay\Core\ServiceLocator;
 use Okay\Helpers\DiscountsHelper;
 
+#[\AllowDynamicProperties]
 class Purchase
 {
     /**
