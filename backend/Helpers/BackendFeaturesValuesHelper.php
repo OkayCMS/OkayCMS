@@ -181,7 +181,7 @@ class BackendFeaturesValuesHelper
 
         // Показать все страницы сразу
         if($this->request->get('page') == 'all') {
-            $featuresValuesFilter['limit'] = $featureValuesCount;
+            $featuresValuesFilter['limit'] = max(1, $featureValuesCount);
         }
 
         return ExtenderFacade::execute(__METHOD__, $featuresValuesFilter, func_get_args());
@@ -209,7 +209,7 @@ class BackendFeaturesValuesHelper
 
         // Показать все страницы сразу
         if($this->request->get('page') == 'all') {
-            $featuresValuesFilter['limit'] = $feature_values_count;
+            $featuresValuesFilter['limit'] = max(1, $feature_values_count);
         }
 
         return ExtenderFacade::execute(__METHOD__, $featuresValuesFilter, func_get_args());

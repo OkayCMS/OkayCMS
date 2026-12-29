@@ -403,7 +403,7 @@ class BackendProductsHelper
         }
 
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $this->productsEntity->count($filter);
+            $filter['limit'] = max(1, $this->productsEntity->count($filter));
         }
 
         if (!empty($_GET['feature_id'])) {

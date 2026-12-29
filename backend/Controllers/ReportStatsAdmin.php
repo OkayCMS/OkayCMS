@@ -66,7 +66,7 @@ class ReportStatsAdmin extends IndexAdmin
         $this->design->assign('posts_count', $statCount );
         
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $statCount;
+            $filter['limit'] = max(1, $statCount);
         }
         
         $this->design->assign('pages_count', ceil($statCount/$filter['limit']));
@@ -159,7 +159,7 @@ class ReportStatsAdmin extends IndexAdmin
         
         $totalCount = $reportStatEntity->count($filter);
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $totalCount;
+            $filter['limit'] = max(1, $totalCount);
         }
         $totalCount += $reportStatEntity->countNullable($filter);
 

@@ -264,7 +264,7 @@ class BackendFeedsHelper
         }
 
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $this->feedsEntity->count($filter);
+            $filter['limit'] = max(1, $this->feedsEntity->count($filter));
         }
 
         return ExtenderFacade::execute(__METHOD__, $filter, func_get_args());

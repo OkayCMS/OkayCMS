@@ -57,7 +57,7 @@ class FAQsAdmin extends IndexAdmin
 
         $faqs_count = $FAQEntity->count($filter);
         if($this->request->get('page') == 'all') {
-            $filter['limit'] = $faqs_count;
+            $filter['limit'] = max(1, $faqs_count);
         }
 
         $faqs = $FAQEntity->find($filter);

@@ -74,7 +74,7 @@ class FeaturesAdmin extends IndexAdmin
         $keyword        = isset($filter['keyword']) ? $filter['keyword'] : '';
 
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $featuresCount;
+            $filter['limit'] = max(1, $featuresCount);
             $filter['page'] = $this->request->get('page');
         } else {
             $filter['page'] = min($filter['page'], $pagesCount);

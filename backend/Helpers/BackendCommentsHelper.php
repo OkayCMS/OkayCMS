@@ -101,7 +101,7 @@ class BackendCommentsHelper
         $commentsCount = $this->commentsEntity->count($filter);
         // Показать все страницы сразу
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $commentsCount;
+            $filter['limit'] = max(1, $commentsCount);
         }
 
         return ExtenderFacade::execute(__METHOD__, $filter, func_get_args());

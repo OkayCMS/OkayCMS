@@ -189,7 +189,7 @@ class BackendAuthorsHelper
     public function makePagination($authorsCount, $filter)
     {
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $authorsCount;
+            $filter['limit'] = max(1, $authorsCount);
         }
 
         if ($filter['limit']>0) {

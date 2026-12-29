@@ -80,7 +80,7 @@ class ImportLogAdmin extends IndexAdmin
         $logs_count = $this->getLogs($filter);
         // Показать все страницы сразу
         if($this->request->get('page') == 'all') {
-            $filter['limit'] = $logs_count;
+            $filter['limit'] = max(1, $logs_count);
         }
 
         if($filter['limit']>0) {

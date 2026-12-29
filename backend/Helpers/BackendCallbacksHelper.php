@@ -79,7 +79,7 @@ class BackendCallbacksHelper
         $callbacksCount = $this->callbacksEntity->count($filter);
         // Показать все страницы сразу
         if($this->request->get('page') == 'all') {
-            $filter['limit'] = $callbacksCount;
+            $filter['limit'] = max(1, $callbacksCount);
         }
 
         return ExtenderFacade::execute(__METHOD__, $filter, func_get_args());

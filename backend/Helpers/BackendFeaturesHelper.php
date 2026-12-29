@@ -414,7 +414,7 @@ class BackendFeaturesHelper
         $featuresCount = $this->featuresEntity->count($filter);
         // Показать все страницы сразу
         if ($this->request->get('page') == 'all') {
-            $filter['limit'] = $featuresCount;
+            $filter['limit'] = max(1, $featuresCount);
         }
 
         if ($filter['limit']>0) {
