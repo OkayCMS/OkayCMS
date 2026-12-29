@@ -6,9 +6,6 @@ require_once(dirname(__DIR__, 5) . '/vendor/autoload.php');
 
 $version = "9.14.0";
 if (session_status() === PHP_SESSION_NONE) {
-    if (!empty($_SERVER['HTTP_USER_AGENT'])) {
-        session_name(md5($_SERVER['HTTP_USER_AGENT']));
-    }
     session_start();
 }
 mb_internal_encoding('UTF-8');

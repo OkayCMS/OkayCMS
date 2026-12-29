@@ -1,7 +1,4 @@
 <?php
-if(!empty($_SERVER['HTTP_USER_AGENT'])){
-    session_name(md5($_SERVER['HTTP_USER_AGENT']));
-}
 
 //ini_set('display_errors', 'on');
 //error_reporting(E_ALL);
