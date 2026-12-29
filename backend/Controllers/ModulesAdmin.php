@@ -78,10 +78,12 @@ class ModulesAdmin extends IndexAdmin
 
             // Сортировка
             $positions = $this->request->post('positions');
-            $ids = array_keys($positions);
-            rsort($positions);
-            foreach ($positions as $i=>$position) {
-                $modulesEntity->update($ids[$i], ['position'=>$position]);
+            if (is_array($positions)) {
+                $ids = array_keys($positions);
+                rsort($positions);
+                foreach ($positions as $i=>$position) {
+                    $modulesEntity->update($ids[$i], ['position'=>$position]);
+                }
             }
 
             $this->response->redirectTo($this->request->getCurrentUrl());
@@ -104,10 +106,47 @@ class ModulesAdmin extends IndexAdmin
             $module->versionControl = $moduleCore->getVersionControl();
         }
 
-        $this->design->assign('modules', $modulesList);
+        $sort = (string) $this->request->get('sort');
+        if (!in_array($sort, ['name', 'name_desc', 'enabled', 'enabled_desc'], true)) {
+            $sort = '';
+        }
+
+        $this->design->assign('sort', $sort);
+        $this->design->assign('modules', $this->sortModules($modulesList, $sort));
         $this->design->assign('domain', Request::getDomain());
 
         $this->response->setContent($this->design->fetch('modules.tpl'));
+    }
+
+    private function sortModules(array $modules, string $sort): array
+    {
+        $groups = [];
+        foreach ($modules as $module) {
+            if (empty($module->id)) {
+                $groups[spl_object_id($module)] = $sort === '' ? 0 : 3;
+            } elseif ($module->versionControl->lessThan($module->version, $module->params->getVersion())) {
+                $groups[spl_object_id($module)] = 1;
+            } else {
+                $groups[spl_object_id($module)] = 2;
+            }
+        }
+
+        usort($modules, function ($a, $b) use ($groups, $sort) {
+            $result = $groups[spl_object_id($a)] <=> $groups[spl_object_id($b)];
+            if ($result !== 0 || $sort === '') {
+                return $result;
+            }
+
+            if ($sort === 'name' || $sort === 'name_desc') {
+                $result = strcasecmp($a->vendor . '/' . $a->module_name, $b->vendor . '/' . $b->module_name);
+                return $sort === 'name' ? $result : -$result;
+            }
+
+            $result = (int) !empty($b->enabled) <=> (int) !empty($a->enabled);
+            return $sort === 'enabled' ? $result : -$result;
+        });
+
+        return $modules;
     }
     
     public function downloadModule(
