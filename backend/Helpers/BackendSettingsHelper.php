@@ -133,6 +133,7 @@ class BackendSettingsHelper
         $this->settings->set('support_webp', $this->request->post('support_webp', 'int'));
         $this->settings->set('hide_equal_compare_price', $this->request->post('hide_equal_compare_price', 'int'));
         $this->settings->set('increased_image_size', $this->request->post('increased_image_size', 'int'));
+        $this->settings->set('image_quality', min(100, max(1, $this->request->post('image_quality', 'int', 80))));
         $this->settings->set('features_cache_ttl', $this->request->post('features_cache_ttl', 'int'));
         $this->settings->set('deferred_load_features', $this->request->post('deferred_load_features', 'int'));
         $this->settings->set('features_max_count_products', $this->request->post('features_max_count_products', 'int'));

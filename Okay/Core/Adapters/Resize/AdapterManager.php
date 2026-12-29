@@ -14,7 +14,8 @@ class AdapterManager extends AbstractAdapterManager
     
     public function configure($watermark, $watermarkOffsetX, $watermarkOffsetY, $imageQuality = 80)
     {
-        $this->imageQuality = $imageQuality;
+        $imageQuality = (int) $imageQuality;
+        $this->imageQuality = $imageQuality >= 1 && $imageQuality <= 100 ? $imageQuality : 80;
         $this->watermark    = $watermark;
         $this->watermarkOffsetX = $watermarkOffsetX;
         $this->watermarkOffsetY = $watermarkOffsetY;
