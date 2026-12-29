@@ -75,7 +75,7 @@ class GD extends AbstractResize
             imagecolortransparent($dstImg, $transparentIndex);
         }
         // or preserve alpha transparency for png
-        elseif ($srcType === 'image/png') {
+        elseif ($srcType === 'image/png' || $srcType === 'image/webp') {
             if (!imagealphablending($dstImg, false)) {
                 return false;
             }

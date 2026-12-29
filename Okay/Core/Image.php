@@ -205,7 +205,11 @@ class Image
         if ($pseudoWebp) {
             $source = $destination;
             $destination = $source . '.webp';
-            WebPConvert::convert($source, $destination);
+            if (strtolower(pathinfo($source, PATHINFO_EXTENSION)) === 'webp') {
+                copy($source, $destination);
+            } else {
+                WebPConvert::convert($source, $destination);
+            }
         }
         
         return ExtenderFacade::execute(__METHOD__, $destination, func_get_args());
