@@ -137,7 +137,7 @@ class ModulesEntity extends Entity
 
     protected function filter__without_system()
     {
-        $this->select->where('system IS NULL OR system = 0');
+        $this->select->where('`system` IS NULL OR `system` = 0');
     }
 
     private function installedFullModuleNames()
