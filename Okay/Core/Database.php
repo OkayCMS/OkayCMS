@@ -91,13 +91,11 @@ class Database
         try {
             $this->affectedRows = null;
             
-            // Получаем все плейсхолдеры
-            $bind = $query->getBindValues();
-
             // Подготавливаем запрос для выполнения добавляя данные из плейсхолдеров
             $this->result = $this->pdo->perform(
                 $this->tablePrefix($query),
-                $bind
+                // Получаем все плейсхолдеры
+                $bind = $query->getBindValues()
             );
 
             $this->affectedRows = $this->result->rowCount();
