@@ -131,14 +131,8 @@ class MetaRobotsHelper
         if (!empty($featuresFilter)) {
             foreach ($featuresFilter as $featureId=>$values) {
                 foreach ($values as $value) {
-                    if (!isset($this->features[$featureId])) {
-                        throw new Exception('Wrong feature id "'.$featureId.'". Need set available features ids via '
-                            . self::class
-                            . '::setAvailableFeatures() method');
-                    } elseif (!isset($this->features[$featureId][$value])) {
-                        throw new Exception('Wrong feature value "'.$value.'" for feature id "'.$featureId.'". Need set available feature value via '
-                            . self::class
-                            . '::setAvailableFeatures() method');
+                    if (!isset($this->features[$featureId]) || !isset($this->features[$featureId][$value])) {
+                        return ROBOTS_NOINDEX_NOFOLLOW; // no ExtenderFacade
                     }
                     if ($this->features[$featureId][$value]->to_index == false) {
                         return ROBOTS_NOINDEX_NOFOLLOW; // no ExtenderFacade
