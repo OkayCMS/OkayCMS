@@ -62,7 +62,6 @@ class PaymentForm extends AbstractModule implements PaymentFormInterface
         $data_array = [
             'version'      => 3,
             'public_key'   => $publicKey,
-            'private_key'  => $privateKey,
             'action'       => 'pay',
             'amount'       => $price,
             'currency'     => $paymentCurrency->code,
