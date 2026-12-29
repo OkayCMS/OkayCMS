@@ -234,12 +234,17 @@
                 input = parent.find("[name*='csv_fields']");
             new_feature.val(edit.data("column_name"));
             new_feature.prop("disabled", edit.data("is_exist") ? true : false);
-            select.find("option[value='" + input.val() + "']").prop("selected", true);
+            select.find("option").filter(function() {
+                return this.value === input.val();
+            }).prop("selected", true);
 
             /* дизаблим уже выбранные значения */
             $("[name*='csv_fields']").each(function() {
-                if ($(this).val() != "") {
-                    select.find("option[value='" + $(this).val() + "']").prop("disabled", true);
+                var value = $(this).val();
+                if (value != "") {
+                    select.find("option").filter(function() {
+                        return this.value === value;
+                    }).prop("disabled", true);
                 }
             });
 
