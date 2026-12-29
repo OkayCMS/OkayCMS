@@ -11,6 +11,14 @@ return [
             'method' => 'findCity',
         ],
     ],
+    'OkayCMS_NovaposhtaCost_popular_cities' => [
+        'slug' => 'ajax/np/popular_cities',
+        'to_front' => true,
+        'params' => [
+            'controller' => __NAMESPACE__ . '\Controllers\NovaposhtaCostSearchController',
+            'method' => 'getPopularCities',
+        ],
+    ],
     'OkayCMS_NovaposhtaCost_find_city_for_door' => [
         'slug' => 'ajax/np/find_city_for_door',
         'to_front' => true,

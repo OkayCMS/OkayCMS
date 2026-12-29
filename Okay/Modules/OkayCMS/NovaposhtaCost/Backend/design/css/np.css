@@ -3,6 +3,15 @@
     height: 1rem;
     margin-bottom: 1rem;
 }
-.bootstrap-select.btn-group .dropdown-menu {
-    max-width: 100%;
+.fn_delivery_novaposhta .bootstrap-select.btn-group .dropdown-menu {
+    left: auto !important;
+    right: 0 !important;
+    min-width: 100%;
+    width: max-content !important;
+    max-width: min(560px, calc(100vw - 120px)) !important;
+}
+.fn_delivery_novaposhta .bootstrap-select.btn-group .dropdown-menu li a,
+.fn_delivery_novaposhta .bootstrap-select.btn-group .dropdown-menu li a span.text {
+    white-space: normal;
+    overflow-wrap: anywhere;
 }

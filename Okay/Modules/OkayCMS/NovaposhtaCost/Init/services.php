@@ -19,9 +19,11 @@ use Okay\Modules\OkayCMS\NovaposhtaCost\Backend\Requests\NPBackendRequest;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Extenders\BackendExtender;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Extenders\FrontExtender;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPApiHelper;
+use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPBackgroundLauncher;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPCacheHelper;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPCalcHelper;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPDeliveryDataHelper;
+use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPPopularCitiesHelper;
 use Psr\Log\LoggerInterface;
 
 return [
@@ -51,6 +53,12 @@ return [
         'arguments' => [
             new SR(Settings::class),
             new SR(LoggerInterface::class),
+        ],
+    ],
+    NPBackgroundLauncher::class => [
+        'class' => NPBackgroundLauncher::class,
+        'arguments' => [
+            new SR(Settings::class),
         ],
     ],
     NPCacheHelper::class => [
@@ -87,6 +95,14 @@ return [
         'class' => NPDeliveryDataHelper::class,
         'arguments' => [
             new SR(EntityFactory::class),
+        ],
+    ],
+    NPPopularCitiesHelper::class => [
+        'class' => NPPopularCitiesHelper::class,
+        'arguments' => [
+            new SR(EntityFactory::class),
+            new SR(Settings::class),
+            new SR(Languages::class),
         ],
     ],
 ];

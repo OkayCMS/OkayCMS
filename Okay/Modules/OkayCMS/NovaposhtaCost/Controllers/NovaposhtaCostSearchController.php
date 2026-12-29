@@ -4,12 +4,14 @@
 namespace Okay\Modules\OkayCMS\NovaposhtaCost\Controllers;
 
 
+use Okay\Core\FrontTranslations;
 use Okay\Core\Request;
 use Okay\Core\Response;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Entities\NPCitiesEntity;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Entities\NPDeliveryTypesEntity;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Entities\NPWarehousesEntity;
 use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPApiHelper;
+use Okay\Modules\OkayCMS\NovaposhtaCost\Helpers\NPPopularCitiesHelper;
 
 class NovaposhtaCostSearchController
 {
@@ -26,7 +28,7 @@ class NovaposhtaCostSearchController
             'methodProperties' => [
                 'StreetName'=> $query,
                 'SettlementRef' => $ref,
-                'Limit'=> 10,
+                'Limit'=> '10',
             ],
         ];
         
@@ -64,7 +66,7 @@ class NovaposhtaCostSearchController
             'calledMethod' => 'searchSettlements',
             'methodProperties' => [
                 'CityName'=> $query,
-                'Limit'=> 25,
+                'Limit'=> '25',
             ],
         ];
 
@@ -125,6 +127,18 @@ class NovaposhtaCostSearchController
         $res->suggestions = $suggestions;
 
         $response->setContent(json_encode($res), RESPONSE_JSON);
+    }
+
+    public function getPopularCities(
+        Response $response,
+        NPPopularCitiesHelper $popularCitiesHelper,
+        FrontTranslations $frontTranslations
+    ): Response
+    {
+        return $response->setContent(json_encode([
+            'title' => (string) $frontTranslations->getTranslation('np_popular_cities'),
+            'cities' => $popularCitiesHelper->getCities(),
+        ]), RESPONSE_JSON);
     }
 
     public function getWarehouses(

@@ -162,6 +162,13 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-lg-6 col-md-12 mt-2">
+                            <div class="heading_label">{$btr->np_popular_cities_count|escape}</div>
+                            <div class="mb-1">
+                                <input type="number" name="np_popular_cities_count" value="{$settings->np_popular_cities_count|default:5|escape}" min="0" max="15" step="1" class="form-control">
+                            </div>
+                            <small class="text-muted">{$btr->np_popular_cities_count_description}</small>
+                        </div>
                         <div class="col-lg-12 col-md-12 mt-1">
                             <div class="heading_box">
                                 {$btr->np_delivery_types_head|escape}
@@ -280,31 +287,65 @@
                     <div class="text_green text_600">
                         <div class="mb-1">
                             {$btr->settings_np_update_date}
-                            <strong>{$last_update_date|date} {$last_update_date|time}</strong>
+                            <strong class="fn_np_last_update">{$last_update_date|date} {$last_update_date|time}</strong>
                         </div>
                     </div>
                     {/if}
 
+                    <div class="mt-2 mb-2 fn_np_cron_status" data-url="/backend/index.php?controller=OkayCMS.NovaposhtaCost.NovaposhtaCostAdmin@getCronProgress">
+                        <div class="fn_np_cron_progress" style="display: none;">
+                            <p class="mb-0 fn_np_cron_progress_title"></p>
+                            <progress class="progress progress-xs progress-info fn_np_cron_progress_bar" max="100"></progress>
+                            <div class="fn_np_cron_progress_detail"></div>
+                        </div>
+                    </div>
+
                     <div class="mt-2 mb-2">
                         <p class="mt-2 mb-2">{$btr->settings_np_update_label}</p>
-                        <div class="fn_progress_block"></div>
                         <div class="flex_np_update">
-
                             <div class="flex_np_update__btn">
-                                <button type="button" class="btn btn_small btn-warning fn_update_cache"
-                                        data-cancel_text="{$btr->np_cancel_update_cache|escape}"
-                                        data-resume_text="{$btr->np_update_cache_now|escape}">
+                                <button type="button" class="btn btn_small btn-warning fn_np_start_update"
+                                        data-url="/backend/index.php?controller=OkayCMS.NovaposhtaCost.NovaposhtaCostAdmin@startUpdate"
+                                        data-text="{$btr->np_update_cache_now|escape}"
+                                        data-busy_text="{$btr->np_update_cache_running|escape}">
                                     {$btr->np_update_cache_now|escape}
                                 </button>
                             </div>
                         </div>
+                        <div class="mt-1 fn_np_start_message" style="display: none;"></div>
+                    </div>
+
+                    <div class="mt-2 mb-2">
+                        <div class="heading_label">{$btr->np_auto_update_title|escape}</div>
+                        <div class="mt-1" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 15px;">
+                            <div style="flex: 0 0 130px;">
+                                <div class="heading_label" style="white-space: nowrap;">{$btr->np_auto_update_days|escape}</div>
+                                <div class="mb-1">
+                                    <input type="number" name="np_auto_update_days" value="{$settings->np_auto_update_days|default:1|escape}" min="1" max="31" step="1" class="form-control fn_np_days">
+                                </div>
+                            </div>
+                            <div style="flex: 0 0 150px;">
+                                <div class="heading_label" style="white-space: nowrap;">{$btr->np_auto_update_time|escape}</div>
+                                <div class="mb-1">
+                                    <input type="time" name="np_auto_update_time" value="{$settings->np_auto_update_time|default:'00:00'|escape}" step="60" class="form-control fn_np_time" autocomplete="off">
+                                </div>
+                            </div>
+                            <div style="flex: 1 1 240px; min-width: 0;">
+                                <div class="heading_label" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{$btr->np_php_path_title|escape}</div>
+                                <div class="mb-1">
+                                    <input type="text" name="np_php_path" value="{$np_php_path|escape}" class="form-control fn_np_php" placeholder="{$np_php_detected|escape}" data-auto="{$np_php_auto|escape}" data-script="{$np_run_script|escape}" autocomplete="off" spellcheck="false">
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-1 mb-0">{$btr->np_php_path_note}</p>
+                        <p class="mt-1 mb-0">{$btr->np_auto_update_note}</p>
                     </div>
 
                     <div class="alert alert--icon alert--warning mt-2 mb-0">
                         <div class="alert__content" style="line-height: 1.4">
                             <div class="alert__title">{$btr->np_cron_update_cache_title}</div>
                             {$btr->np_cron_update_cache_1}
-                            "<a href=""  class="fn_clipboard hint-bottom-middle-t-info-s-small-mobile" data-hint="Click to copy" data-hint-copied="✔ Copied to clipboard">php {$config->root_dir}ok scheduler:run</a>"
+                            <div class="mt-1 mb-1"><a href="" class="fn_clipboard fn_np_cron_command hint-bottom-middle-t-info-s-small-mobile" data-command="{$np_run_command|escape}" data-hint="Click to copy" data-hint-copied="✔ Copied to clipboard" style="word-break: break-all;">{$np_cron_command|escape}</a></div>
                             {$btr->np_cron_update_cache_2}
                         </div>
                     </div>
@@ -363,11 +404,65 @@
     </div>
 </form>
 
-<script src="{$rootUrl}/backend/design/js/piecon/piecon.js"></script>
 <script src="{$rootUrl}/backend/design/js/autocomplete/jquery.autocomplete-min.js"></script>
 {literal}
 <script>
     sclipboard();
+
+    (function () {
+        function npNormalizeTime(value) {
+            var digits = String(value).replace(/\D/g, '').slice(0, 4);
+            if (!digits.length) {
+                return '00:00';
+            }
+            var h, m;
+            if (digits.length <= 2) {
+                h = parseInt(digits, 10);
+                m = 0;
+            } else if (digits.length === 3) {
+                h = parseInt(digits.charAt(0), 10);
+                m = parseInt(digits.slice(1), 10);
+            } else {
+                h = parseInt(digits.slice(0, 2), 10);
+                m = parseInt(digits.slice(2), 10);
+            }
+            h = Math.min(h, 23);
+            m = Math.min(m, 59);
+            return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+        }
+
+        function npQuote(value) {
+            return /^[\w@%+=:,.\/\\-]+$/.test(value) ? value : "'" + value.replace(/'/g, "'\\''") + "'";
+        }
+
+        function npRunCommand() {
+            var $php = $('.fn_np_php');
+            var custom = $.trim($php.val()).replace(/[\x00-\x1F\x7F]/g, '');
+            return (custom ? npQuote(custom) : $php.data('auto')) + ' ' + $php.data('script');
+        }
+
+        function npUpdateCronLine() {
+            var $line = $('.fn_np_cron_command');
+            var parts = npNormalizeTime($('.fn_np_time').val()).split(':');
+            var days = Math.min(Math.max(parseInt($('.fn_np_days').val(), 10) || 1, 1), 31);
+            var command = npRunCommand();
+            $line.data('command', command).attr('data-command', command);
+            $line.text(parseInt(parts[1], 10) + ' ' + parseInt(parts[0], 10) + ' ' + (days > 1 ? '*/' + days : '*') + ' * * ' + command);
+        }
+        $(document).on('input change blur', '.fn_np_time, .fn_np_days, .fn_np_php', npUpdateCronLine);
+
+        $(document).on('click', '.fn_np_time', function () {
+            try {
+                this.showPicker();
+            } catch (e) {}
+        });
+
+        $(document).on('submit', 'form', function () {
+            $(this).find('.fn_np_time').each(function () {
+                this.value = npNormalizeTime(this.value);
+            });
+        });
+    })();
 
     $( ".fn_newpost_city_name" ).devbridgeAutocomplete( {
         serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_city'],
@@ -384,164 +479,77 @@
         }
     } );
 
-    function doUpdate(page, importItem, isLast, signal)
-    {
-        if (signal.aborted) {
-            importItem.reject('cancel');
-            return;
-        }
-        page = typeof(page) != 'undefined' ? page : 1;
-        let data = {
-            updatePage: page,
-            updateType: importItem.updateType
-        };
+    (function () {
+        const $block = $('.fn_np_cron_status');
+        const $box = $block.find('.fn_np_cron_progress');
+        const $title = $block.find('.fn_np_cron_progress_title');
+        const $bar = $block.find('.fn_np_cron_progress_bar');
+        const $detail = $block.find('.fn_np_cron_progress_detail');
 
-        for (let paramKey in importItem.updateParams) {
-            data[paramKey] = importItem.updateParams[paramKey];
-        }
-
-        $.ajax({
-            url: "/backend/index.php?controller=OkayCMS.NovaposhtaCost.NovaposhtaCostAdmin@updateData",
-            data: data,
-            dataType: 'json',
-            success: function(data) {
-                if (data.hasOwnProperty('error')) {
-                    importItem.progressBlock.find('.np_import_result')
-                        .text(data.error)
-                        .addClass('alert--error alert')
-                        .removeClass('np_import_result')
-                        .css('padding', '5px')
-                        .show();
-                    importItem.progressItem.hide();
-                    importItem.resolve('result');
-                } else if (data.hasOwnProperty('pagesNum') && data.pagesNum > 0 && page < data.pagesNum) {
-                    importItem.progressItem.attr('value', Math.round(100 * page / (data.pagesNum + 1)));
-                    Piecon.setProgress(Math.round(100 * page / (data.pagesNum + 1)));
-                    doUpdate(++page, importItem, isLast, signal);
-                } else {
-                    importItem.progressItem.attr('value', Math.round(100 * page / (data.pagesNum + 1)));
-                    Piecon.setProgress(Math.round(100 * page / (data.pagesNum + 1)));
-                    finalUpdate(importItem, isLast)
-                }
-            },
-            error: function(xhr, status, errorThrown) {
-                alert(errorThrown+'\n'+xhr.responseText);
-            }
-        });
-    }
-
-    function finalUpdate(importItem, isLast)
-    {
-        let data = {
-            removeType: importItem.updateType,
-        };
-        for (let paramKey in importItem.updateParams) {
-            data[paramKey] = importItem.updateParams[paramKey];
-        }
-        $.ajax({
-            url: "/backend/index.php?controller=OkayCMS.NovaposhtaCost.NovaposhtaCostAdmin@finalImport",
-            data: data,
-            dataType: 'json',
-            success: function(data) {
-                if (data.hasOwnProperty('error')) {
-                    importItem.progressBlock.find('.np_import_result')
-                        .text(data.error)
-                        .addClass('alert--error alert')
-                        .removeClass('np_import_result')
-                        .css('padding', '5px')
-                        .show();
-                    importItem.progressItem.hide();
-                    importItem.resolve('result');
-                } else {
-                    Piecon.setProgress(100);
-                    importItem.progressItem.attr('value', 100).hide();
-                    importItem.progressBlock.find('.np_import_result').fadeIn(500);
-                    if (isLast) {
-                        $('.fn_update_cache').text('{/literal}{$btr->np_update_cache_finished|escape}{literal}');
+        function poll() {
+            $.ajax({
+                url: $block.data('url'),
+                dataType: 'json',
+                cache: false,
+                success: function (data) {
+                    npSetBusy(starting || !!(data && data.busy));
+                    if (!data || data.kind === 'none' || !data.title) {
+                        $box.hide();
+                        return;
                     }
-                    importItem.resolve('result');
-                }
-            },
-            error: function(xhr, status, errorThrown) {
-                alert(errorThrown+'\n'+xhr.responseText);
-            }
-        });
-    }
-
-    let controller = new AbortController();
-    let signal = controller.signal;
-
-    $(document).on('click', '.fn_update_cache', function () {
-        let button = $(this);
-
-        if (button.hasClass('running')) {
-            button.text(button.data('resume_text')).removeClass('running');
-            $('.fn_progress_block').html('');
-            controller.abort();
-            return;
-        } else {
-            controller = new AbortController();
-            signal = controller.signal;
-            button.prop('disabled', true);
-        }
-
-        $.ajax({
-            url: "/backend/index.php?controller=OkayCMS.NovaposhtaCost.NovaposhtaCostAdmin@getUpdateTypes",
-            dataType: 'json',
-            success: function(data) {
-                if (data.hasOwnProperty('updateTypes')) {
-                    button.text(button.data('cancel_text'))
-                        .addClass('running')
-                        .prop('disabled', false);
-
-                    function initFunction(updateElement, isLast, signal) {
-                        if (signal.aborted) {
-                            return Promise.reject('cancel');
+                    if (data.kind === 'done') {
+                        if (data.updated_text) {
+                            $('.fn_np_last_update').text(data.updated_text);
                         }
-                        return new Promise((resolve, reject) => {
-                            updateElement.resolve = resolve;
-                            updateElement.reject = reject;
-                            Piecon.setOptions({fallback: 'force'});
-                            Piecon.setProgress(0);
-                            doUpdate(1, updateElement, isLast, signal);
-                        });
+                        $box.hide();
+                        return;
                     }
-                    let initPromise = initFunction;
-
-                    for (let key in data.updateTypes) {
-                        let updateType = data.updateTypes[key];
-                        let updateElement = {
-                            progressItem: $('<progress id="progressbar_' + key + '" class="progress progress-xs progress-info"  value="0" max="100">sdfsdfsd</progress>'),
-                            progressBlock: $('<div><p class="mb-0">' + updateType['updateName'] + '</p><div class="np_import_result" style="display: none"></div></div>'),
-                            updateType: updateType['updateType'],
-                            updateParams: updateType['updateParams'],
-                            initProgress: function () {
-                                this.progressItem.appendTo(this.progressBlock);
-                                this.progressBlock.appendTo('.fn_progress_block');
-                            }
-                        };
-                        updateElement.initProgress();
-                        let isLast = key == data.updateTypes.length - 1;
-                        if (key == 0) {
-                            initPromise = initPromise(updateElement, isLast, signal)
-                                .catch(e => {
-                                    Piecon.reset();
-                                });
+                    $title.text(data.title);
+                    $detail.text(data.detail || '');
+                    $detail.toggleClass('alert alert--error', data.kind === 'error' || data.kind === 'stalled');
+                    if (data.kind === 'running' || data.kind === 'stalled' || data.kind === 'starting') {
+                        if (data.percent === null || typeof data.percent === 'undefined') {
+                            $bar.removeAttr('value');
                         } else {
-                            initPromise = initPromise.then(
-                                result => initFunction(updateElement, isLast, signal),
-                            ).catch(e => {
-                                Piecon.reset();
-                            });
+                            $bar.attr('value', data.percent);
                         }
+                        $bar.show();
+                    } else {
+                        $bar.hide();
                     }
+                    $box.show();
                 }
-            },
-            error: function(xhr, status, errorThrown) {
-                alert(errorThrown+'\n'+xhr.responseText);
-            }
+            });
+        }
+
+        const $startBtn = $('.fn_np_start_update');
+        const $startMsg = $('.fn_np_start_message');
+        function npSetBusy(busy) {
+            $startBtn.prop('disabled', busy).text(busy ? $startBtn.data('busy_text') : $startBtn.data('text'));
+        }
+
+        let starting = false;
+        $startBtn.on('click', function () {
+            starting = true;
+            npSetBusy(true);
+            $startMsg.hide();
+            $.ajax({
+                url: $startBtn.data('url'),
+                dataType: 'json',
+                cache: false,
+                success: function (data) {
+                    $startMsg.text(data.message).toggleClass('text_warning', data.error).show();
+                },
+                complete: function () {
+                    starting = false;
+                    poll();
+                }
+            });
         });
-    });
+
+        poll();
+        setInterval(poll, 3000);
+    })();
 
     $(document).on('click', '.fn_remove_delivery_type', function () {
         $(this).closest('.delivery_types_list_item').fadeOut(200).remove();

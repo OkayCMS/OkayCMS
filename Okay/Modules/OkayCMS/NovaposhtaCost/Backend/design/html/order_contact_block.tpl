@@ -7,6 +7,10 @@
 
     {$isDoorDelivery = $delivery->settings['service_type'] == 'DoorsDoors' || $delivery->settings['service_type'] == 'WarehouseDoors'}
 
+    {$npCityLabel = $novaposhta_delivery_data->city_name}
+    {if $novaposhta_delivery_data->region_name}{$npCityLabel = $npCityLabel|cat:', '|cat:$novaposhta_delivery_data->region_name|cat:' р-н'}{/if}
+    {if $novaposhta_delivery_data->area_name}{$npCityLabel = $npCityLabel|cat:', '|cat:$novaposhta_delivery_data->area_name|cat:' обл.'}{/if}
+
     <div class="fn_np_door_delivery_block"
         {if !$isDoorDelivery}
             style="display: none"
@@ -14,7 +18,7 @@
     >
         <div class="mb-1">
             <div class="heading_label">{$btr->order_np_city}</div>
-            <input type="text" name="novaposhta_city" class="fn_newpost_city_name form-control" autocomplete="off" value="{$novaposhta_delivery_data->city_name|escape}"{if !$isDoorDelivery} disabled{/if}>
+            <input type="text" name="novaposhta_city" class="fn_newpost_city_name_door form-control" autocomplete="off" value="{$npCityLabel|escape}"{if !$isDoorDelivery} disabled{/if}>
         </div>
         <div class="mb-1">
             <div class="heading_label">{$btr->order_np_street}</div>
@@ -45,7 +49,7 @@
         
         <div class="mb-1">
             <div class="heading_label">{$btr->order_np_city}</div>
-            <input type="text" class="fn_newpost_city_name form-control" autocomplete="off" value="{$novaposhta_delivery_data->city_id|newpost_city}"{if $isDoorDelivery} disabled{/if}>
+            <input type="text" class="fn_newpost_city_name_warehouse form-control" autocomplete="off" value="{$novaposhta_delivery_data->city_id|newpost_city}"{if $isDoorDelivery} disabled{/if}>
         </div>
         <div class="mb-1">
             <div class="heading_label">{$btr->order_np_warehouse}
@@ -63,8 +67,8 @@
             <label for="novaposhta_redelivery">{$btr->order_np_redelivery}</label>
         </div>
     </div>
-    {if empty($novaposhta_delivery_data->city_id)}
-        <div class="mb-1 alert alert--error">
+    {if $order->id && empty($novaposhta_delivery_data->city_id)}
+        <div class="mb-1 alert alert--error fn_np_error_city_id">
             <div class="heading_label alert__content">
                 {$btr->np_error_city_id|escape}
             </div>
@@ -125,8 +129,8 @@
         });
     });
 
-    let doorsDeliveries = {/literal}{json_encode($doorsDeliveries)}{literal};
-    let warehousesDeliveries = {/literal}{json_encode($warehousesDeliveries)}{literal};
+    let doorsDeliveries = {/literal}{json_encode($doorsDeliveries)}{literal}.map(String);
+    let warehousesDeliveries = {/literal}{json_encode($warehousesDeliveries)}{literal}.map(String);
 
     $('select[name="delivery_id"]').on('change', function () {
         if ($(this).children(':selected').data('module_id') == '{/literal}{$novaposhta_module_id}{literal}') {
@@ -150,23 +154,18 @@
     
     // Автокомплит адреса из справочника Новой Почты
     let streetAutocomplete = false;
-    $( ".fn_newpost_city_name" ).devbridgeAutocomplete({
+    $( ".fn_newpost_city_name_door" ).devbridgeAutocomplete({
         serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_city_for_door'],
-        minChars:1,
+        minChars: 2,
         noCache: false,
+        preventBadQueries: false,
         onSelect: function(suggestion) {
             $('input[name="novaposhta_city_id"]').val(suggestion.ref).trigger('change');
             $('input[name=novaposhta_city_name]').val(suggestion.city);
             $('input[name=novaposhta_area_name]').val(suggestion.area);
             $('input[name=novaposhta_region_name]').val(suggestion.region);
-            if (suggestion.streets_availability) {
-                setStreetAutocomplete(suggestion.ref);
-            } else {
-                if(streetAutocomplete) {
-                    $(".fn_delivery_novaposhta input.fn_street").devbridgeAutocomplete().disable();
-                    streetAutocomplete = false;
-                }
-            }
+            $('.fn_np_error_city_id').hide();
+            setStreetAutocomplete(suggestion.ref);
         },
         formatResult: function(suggestion, currentValue) {
             var reEscape = new RegExp( '(\\' + ['/', '.', '*', '+', '?', '|', '(', ')', '[', ']', '{', '}', '\\'].join( '|\\' ) + ')', 'g' );
@@ -179,8 +178,9 @@
     {
         $(".fn_newpost_street").devbridgeAutocomplete({
             serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_street'] + "?city_ref=" + cityRef,
-            minChars:1,
+            minChars: 2,
             noCache: false,
+            preventBadQueries: false,
             onSearchStart: function(params) {
                 streetAutocomplete = true;
             },
@@ -194,15 +194,23 @@
             }
         });
     }
+
+    $('.fn_newpost_street').on('input', function () {
+        $('input[name=novaposhta_street_name]').val('');
+    });
     
-    $( ".fn_newpost_city_name" ).devbridgeAutocomplete( {
+    $( ".fn_newpost_city_name_warehouse" ).devbridgeAutocomplete( {
         serviceUrl: okay.router['OkayCMS_NovaposhtaCost_find_city'],
         minChars: 1,
         maxHeight: 320,
         noCache: true,
         onSelect: function(suggestion) {
+            if ($('input[name="novaposhta_city_id"]').val() === suggestion.data.ref) {
+                return;
+            }
             $('input[name="novaposhta_warehouse_id"]').val(''); //  очищаем выбранное отделение другого города
             $('input[name="novaposhta_city_id"]').val(suggestion.data.ref);
+            $('.fn_np_error_city_id').hide();
             showWarehouses(suggestion.data.ref);
         },
         formatResult: function(suggestion, currentValue) {

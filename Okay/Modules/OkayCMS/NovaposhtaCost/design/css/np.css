@@ -45,3 +45,166 @@
 .np_delivery_types_heading a.active span {
     border: none;
 }
+.np_popular_cities {
+    margin: -5px 0 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+.np_popular_cities__title {
+    font-size: 13px;
+    opacity: .7;
+}
+.np_popular_cities a {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+    opacity: .8;
+    cursor: pointer;
+}
+.np_popular_cities a:hover,
+.np_popular_cities a.active {
+    opacity: 1;
+}
+
+.np_delivery_types_content {
+    position: relative;
+    transition: opacity .25s ease;
+}
+.np_delivery_types_content > div {
+    animation: np_fade_in .25s ease;
+}
+.np_delivery_types_block.np_loading .np_delivery_types_content {
+    opacity: .5;
+    pointer-events: none;
+}
+.np_delivery_types_block.np_loading .np_delivery_types_content::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 40px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: np_spin .7s linear infinite, np_fade_in .25s ease;
+}
+@keyframes np_fade_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes np_spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .np_delivery_types_content,
+    .np_delivery_types_content > div,
+    .np_delivery_types_block.np_loading .np_delivery_types_content::after {
+        animation: none;
+        transition: none;
+    }
+}
+
+.novaposhta_div .select2-container--default .select2-selection--single {
+    height: 40px;
+    border: 1px solid #dbdbdb;
+    border-radius: 4px;
+    background-color: #fff;
+    outline: 0;
+}
+.novaposhta_div .select2-container--default.select2-container--focus .select2-selection--single,
+.novaposhta_div .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: rgb(186, 186, 186);
+}
+.novaposhta_div .select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 0 36px 0 15px;
+    line-height: 38px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--okay-body-text, #222);
+}
+.novaposhta_div .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px;
+    right: 8px;
+}
+.novaposhta_div .select2-container--default.select2-container--disabled .select2-selection--single {
+    background-color: #fff;
+    cursor: default;
+}
+.novaposhta_div .select2-container--default.select2-container--disabled .select2-selection__rendered {
+    font-weight: 400;
+    color: rgb(122, 122, 122);
+}
+.select2-container .np_select2_dropdown {
+    border: 1px solid #dbdbdb;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+.select2-container .np_select2_dropdown .select2-search--dropdown {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    z-index: 2;
+    height: 40px;
+    padding: 0;
+}
+.select2-container .np_select2_dropdown.select2-dropdown--below .select2-search--dropdown {
+    top: -41px;
+}
+.select2-container .np_select2_dropdown.select2-dropdown--above .select2-search--dropdown {
+    bottom: -41px;
+}
+.select2-container .np_select2_dropdown .select2-search--dropdown .select2-search__field {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 0 15px;
+    border: 1px solid #dbdbdb;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: 0;
+}
+.select2-container .np_select2_dropdown .select2-results__option {
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #222;
+}
+.select2-container .np_select2_dropdown .select2-results__option[aria-selected=true] {
+    background-color: #f4f4f4;
+}
+.select2-container .np_select2_dropdown .select2-results__option--highlighted[aria-selected] {
+    background-color: #e9e9e9;
+    color: #222;
+}
+
+.autocomplete-suggestions.np_autocomplete {
+    border-left: 1px solid #dbdbdb;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+.autocomplete-suggestions.np_autocomplete .autocomplete-suggestion {
+    font-size: 14px;
+}
+.autocomplete-suggestions.np_autocomplete .autocomplete-suggestion div {
+    width: auto !important;
+    padding: 10px 15px;
+    line-height: 1.3;
+    text-align: left;
+    border-left: none;
+}
+
+.novaposhta_div .np_warehouses_placeholder .select2-container--default .select2-selection--single .select2-selection__rendered {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: rgb(122, 122, 122) !important;
+}
