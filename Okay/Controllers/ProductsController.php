@@ -191,7 +191,7 @@ class ProductsController extends AbstractController
     {
 
         $filter['keyword'] = $this->request->get('query', null, null, false);
-        $filter['keyword'] = strip_tags($filter['keyword']);
+        $filter['keyword'] = strip_tags((string) $filter['keyword']);
         $filter['visible'] = true;
         $filter['limit'] = 10;
 
